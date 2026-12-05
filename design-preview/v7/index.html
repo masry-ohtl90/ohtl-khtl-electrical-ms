@@ -298,11 +298,11 @@
 
     .summary-watermark {
       position: absolute;
-      inset-inline-end: -15px;
-      bottom: -20px;
-      width: 130px;
-      height: 130px;
-      opacity: 0.11;
+      inset: 0;
+      margin: auto;
+      width: 42px;
+      height: 42px;
+      opacity: 0.3;
       pointer-events: none;
     }
 
@@ -361,13 +361,17 @@
     .legend-item {
       display: flex;
       flex-direction: column;
+      border-inline-start: 1px solid rgba(212,166,74,0.28);
+      padding-inline-start: 10px;
+      gap: 2px;
     }
 
     .legend-item-top {
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 11px;
+      font-size: 10.5px;
+      letter-spacing: 0.3px;
       color: var(--text-muted);
     }
 
@@ -378,10 +382,9 @@
     }
 
     .legend-val {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
       color: #fff;
-      padding-inline-start: 12px;
       font-family: Consolas, monospace, sans-serif;
       letter-spacing: 1px;
     }
@@ -1635,15 +1638,6 @@ this.renderReportsList(container);
       ` : ''}
 
       <div class="glass-card summary-card">
-        <!-- Tower Watermark SVG Line-art -->
-        <svg class="summary-watermark" viewBox="0 0 100 100" fill="none" stroke="#d4a64a" stroke-width="2">
-          <polygon points="50,10 20,90 80,90"/>
-          <line x1="50" y1="10" x2="50" y2="90"/>
-          <line x1="32" y1="60" x2="68" y2="60"/>
-          <line x1="25" y1="78" x2="75" y2="78"/>
-          <line x1="38" y1="40" x2="62" y2="40"/>
-        </svg>
-
         <div class="summary-content">
           <div class="donut-wrap">
             <svg class="donut-svg" viewBox="0 0 100 100">
@@ -1663,6 +1657,13 @@ this.renderReportsList(container);
               <!-- Rejected segment -->
               <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--st-rejected)" stroke-width="9"
                 stroke-dasharray="${pRej} ${circ}" stroke-dashoffset="-${pApp + pSub + pDrf}"/>
+            </svg>
+            <svg class="summary-watermark" viewBox="0 0 100 100" fill="none" stroke="#d4a64a" stroke-width="3.5">
+              <polygon points="50,10 20,90 80,90"/>
+              <line x1="50" y1="10" x2="50" y2="90"/>
+              <line x1="32" y1="60" x2="68" y2="60"/>
+              <line x1="25" y1="78" x2="75" y2="78"/>
+              <line x1="38" y1="40" x2="62" y2="40"/>
             </svg>
             <div class="donut-total">
               <span class="donut-total-val num-ltr">${total}</span>
