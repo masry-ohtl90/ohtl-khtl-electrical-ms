@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#040b17">
+  <title>380 kV OHTL Daily Site Report</title>
+
+  <style>
+    /* =====================================================================
+       1. DESIGN SYSTEM & CSS VARIABLES ("v4 Control Room")
+       ===================================================================== */
+    :root {
+      --bg-page: #040b17;
+      --bg-card-1: #071a33;
+      --bg-card-2: #0c2a52;
+      --card-grad: linear-gradient(145deg, #0f2a4f 0%, #0a1d38 100%);
+      --glass-fill: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.09);
+
+      --gold-base: #d4a64a;
+      --gold-hi: #f0cd7c;
+      --gold-glow: rgba(212, 166, 74, 0.28);
+      --gold-grad: linear-gradient(135deg, var(--gold-hi) 0%, var(--gold-base) 100%);
+
+      --text-main: #e9eef6;
+      --text-muted: #8fa3bd;
+      --text-label: #b7c6da;
+
+      --st-approved: #38c172;
+      --st-submitted: #5aa2ff;
+      --st-draft: #8fa3bd;
+      --st-rejected: #ff6b6b;
+      --st-warning: #d4a64a;
+
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Roboto, system-ui, sans-serif;
+      --max-w: 560px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-stack);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      /* Blueprint subtle grid */
+      background-image: 
+        radial-gradient(circle at 90% 10%, rgba(12, 42, 82, 0.7) 0%, transparent 40%),
+        radial-gradient(circle at 10% 85%, rgba(212, 166, 74, 0.08) 0%, transparent 35%),
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      padding-bottom: 110px;
+    }
+
+    .app-viewport {
+      width: 100%;
+      max-width: var(--max-w);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Isolated LTR numbers/IDs */
+    .num-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: Consolas, monospace, sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    /* =====================================================================
+       2. TOP BAR & SAFETY BANNER
+       ===================================================================== */
+    .safety-banner {
+      background: rgba(212, 166, 74, 0.12);
+      border-bottom: 1px solid var(--gold-base);
+      color: var(--gold-hi);
+      font-size: 11px;
+      padding: 6px 12px;
+      text-align: center;
+      font-weight: 600;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 100;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(7, 26, 51, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(212, 166, 74, 0.25);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+.brand-kicker {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--gold-base);
+      font-weight: 700;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--gold-base);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-hi);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lang-btn {
+      background: #06142a;
+      border: 1px solid var(--gold-base);
+      color: var(--gold-hi);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .offline-tag {
+      font-size: 10px;
+      background: rgba(255, 107, 107, 0.2);
+      border: 1px solid var(--st-rejected);
+      color: var(--st-rejected);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+      display: none;
+    }
+
+    /* =====================================================================
+       3. NAVIGATION (BOTTOM PILL)
+       ===================================================================== */
+    .bottom-nav-container {
+      position: fixed;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      z-index: 95;
+      pointer-events: none;
+      padding: 0 14px;
+    }
+
+    .bottom-nav {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 440px;
+      background: rgba(7, 26, 51, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 166, 74, 0.35);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 8px 12px;
+      position: relative;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 6px;
+      transition: all 0.15s ease;
+      min-width: 48px;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      margin-bottom: 2px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--gold-hi);
+    }
+
+    .nav-item.active::after {
+      content: '';
+      width: 16px;
+      height: 2px;
+      background: var(--gold-base);
+      border-radius: 2px;
+      margin-top: 2px;
+    }
+
+    .nav-btn-center {
+      position: relative;
+      top: -24px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--gold-grad);
+      border: 5px solid var(--bg-page);
+      color: #040b17;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 18px var(--gold-glow);
+      transition: transform 0.15s ease;
+    }
+
+    .nav-btn-center:active {
+      transform: scale(0.92);
+    }
+
+    .nav-btn-center svg {
+      width: 26px;
+      height: 26px;
+      stroke: #040b17;
+      stroke-width: 2.5;
+    }
+
+    /* =====================================================================
+       4. CARDS & UI COMPONENTS
+       ===================================================================== */
+    .view-container {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .glass-card {
+      background: var(--card-grad);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+/* Summary Card with Donut */
+    .summary-card {
+      position: relative;
+      border: 1px solid rgba(212, 166, 74, 0.3);
+    }
+
+    .summary-watermark {
+      position: absolute;
+      inset-inline-end: -15px;
+      bottom: -20px;
+      width: 130px;
+      height: 130px;
+      opacity: 0.11;
+      pointer-events: none;
+    }
+
+    .summary-content {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 114px;
+      height: 114px;
+      flex-shrink: 0;
+    }
+
+    .donut-svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .donut-total {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .donut-total-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .donut-total-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .summary-legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      flex-grow: 1;
+    }
+
+    .legend-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .legend-item-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .legend-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      padding-inline-start: 12px;
+    }
+
+    /* Flowing gold line animation at bottom of summary */
+    .summary-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, var(--gold-hi) 50%, transparent 100%);
+      background-size: 200% 100%;
+      animation: sweepLine 3.8s linear infinite;
+    }
+
+    @keyframes sweepLine {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    /* Filter Chips Horizontal Scroller */
+    .filter-scroller {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .filter-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--bg-card-1);
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip.active {
+      background: var(--gold-grad);
+      border-color: var(--gold-hi);
+      color: #040b17;
+      font-weight: 700;
+      box-shadow: 0 2px 10px var(--gold-glow);
+    }
+
+    /* Report Card */
+    .report-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+      position: relative;
+    }
+
+    .report-card:active {
+      transform: scale(0.985);
+    }
+
+    .report-status-rail {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 0;
+      width: 4px;
+      border-radius: 4px;
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .report-title-grp {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .report-proj {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .report-date {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+.status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .report-towers-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tower-pill {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .report-footer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 8px;
+      margin-top: 2px;
+    }
+
+    .validation-warn-chip {
+      background: rgba(255, 107, 107, 0.15);
+      color: var(--st-rejected);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .edited-badge {
+      background: rgba(212, 166, 74, 0.15);
+      color: var(--gold-hi);
+      border: 1px solid rgba(212, 166, 74, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    /* Manager Alert Banner */
+    .manager-alert-banner {
+      background: rgba(212, 166, 74, 0.15);
+      border: 1px solid var(--gold-base);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--gold-hi);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       5. FORMS, INPUTS & PROGRESS RING
+       ===================================================================== */
+    .form-progress-bar {
+      position: sticky;
+      top: 57px;
+      z-index: 85;
+      background: rgba(7, 26, 51, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-hi);
+    }
+
+    .mini-ring {
+      width: 26px;
+      height: 26px;
+      transform: rotate(-90deg);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-label);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .required-star {
+      color: var(--gold-hi);
+      font-size: 14px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: #06142a;
+      border: 1px solid #2a4468;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 16px; /* Prevents auto zoom in iOS */
+      color: var(--text-main);
+      font-family: inherit;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--gold-base);
+      box-shadow: 0 0 0 3px var(--gold-glow);
+    }
+
+    .form-input.has-error, .form-select.has-error {
+      border-color: var(--st-rejected) !important;
+    }
+
+    .error-msg {
+      font-size: 11px;
+      color: var(--st-rejected);
+      font-weight: 600;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+.slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #1e3557;
+      transition: .2s;
+      border-radius: 34px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 4px;
+      bottom: 3px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--gold-base);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    /* Sub-cards for Towers & Activities */
+    .tower-form-card {
+      background: rgba(10, 29, 56, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .tower-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 8px;
+    }
+
+    .act-inner-card {
+      background: #061730;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      position: relative;
+      border-inline-start: 3px solid var(--gold-base);
+    }
+
+    .act-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .btn-del-act {
+      background: none;
+      border: none;
+      color: var(--st-rejected);
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .photo-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 0;
+      scrollbar-width: none;
+    }
+
+    .photo-thumb-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .photo-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-gps-tag {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(4, 11, 23, 0.8);
+      font-size: 8px;
+      color: var(--gold-hi);
+      padding: 1px 3px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-camera-add {
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      border: 1px dashed var(--gold-base);
+      background: rgba(212, 166, 74, 0.06);
+      color: var(--gold-hi);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      transition: all 0.15s ease;
+      min-height: 46px;
+    }
+
+    .btn-primary {
+      background: var(--gold-grad);
+      color: #040b17;
+      box-shadow: 0 4px 16px var(--gold-glow);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--gold-base);
+      color: var(--gold-hi);
+    }
+
+    .btn-danger {
+      background: rgba(255, 107, 107, 0.15);
+      border: 1px solid var(--st-rejected);
+      color: var(--st-rejected);
+    }
+
+    .btn-success {
+      background: rgba(56, 193, 114, 0.15);
+      border: 1px solid var(--st-approved);
+      color: var(--st-approved);
+    }
+/* Bottom Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 11, 23, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: var(--max-w);
+      background: #071c38;
+      border-radius: 26px 26px 0 0;
+      border: 1px solid var(--glass-border);
+      border-bottom: none;
+      padding: 18px 16px 28px;
+      max-height: 85vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 0 auto 6px;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Engineering safe placeholder */
+    .engr-safety-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(212, 166, 74, 0.4);
+      padding: 10px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #092040;
+      border: 1px solid var(--gold-base);
+      color: var(--gold-hi);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+      z-index: 300;
+      display: none;
+      white-space: nowrap;
+    }
+
+    /* Fullscreen Camera Overlay */
+    .cam-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 400;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    .cam-overlay.active {
+      display: flex;
+    }
+
+    .cam-preview-box {
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #071a33;
+    }
+
+    .cam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cam-shutter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 20px 0;
+    }
+
+    .cam-shutter-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #fff;
+      border: 5px solid var(--gold-base);
+      cursor: pointer;
+    }
+
+    /* PRINT STYLESHEET */
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        padding-bottom: 0 !important;
+      }
+      .no-print, .safety-banner, .top-bar, .bottom-nav-container, .btn, .filter-scroller, .form-progress-bar {
+        display: none !important;
+      }
+      .app-viewport {
+        max-width: 100% !important;
+      }
+      .glass-card {
+        background: #fff !important;
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        color: #000 !important;
+        page-break-inside: avoid;
+        margin-bottom: 20px;
+      }
+      .report-proj, .brand-title, .donut-total-val, .legend-val {
+        color: #000 !important;
+      }
+      .report-status-rail {
+        display: none;
+      }
+      .photo-strip {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 15px !important;
+      }
+      .photo-thumb-wrap {
+        width: 100% !important;
+        height: 220px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-viewport">
+<!-- SAFETY / DEMO BANNER -->
+  <div class="safety-banner no-print" id="safetyBanner">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span data-i18n="demoBannerText">نموذج تصميم · بيانات تجريبية · الحدود والحسابات الهندسية غير مفعّلة لحد المراجعة المرخّصة</span>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-kicker" data-i18n="kicker">380 kV OHTL Construction</span>
+      <span class="brand-title" data-i18n="appTitle">التقرير اليومي</span>
+    </div>
+    <div class="top-actions">
+      <span class="offline-tag" id="offlineTag">Offline</span>
+      <div class="user-chip" id="userChip">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="userChipLabel">م. طارق (كهرباء)</span>
+      </div>
+      <button class="lang-btn" id="langToggleBtn" onclick="app.toggleLanguage()">EN</button>
+    </div>
+  </header>
+
+  <!-- MAIN DYNAMIC CONTENT HOLDER -->
+  <main id="appContent" class="view-container">
+    <!-- Screen content injected via JS -->
+  </main>
+
+  <!-- BOTTOM NAVIGATION PILL -->
+  <div class="bottom-nav-container no-print" id="bottomNavContainer">
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="app.navTo('reports')" id="navReports">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span data-i18n="navReports">التقارير</span>
+      </button>
+
+      <button class="nav-item" onclick="app.navTo('towers')" id="navTowers">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 2 22 22 22"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="7" y1="15" x2="17" y2="15"/><line x1="9" y1="9" x2="15" y2="9"/></svg>
+        <span data-i18n="navTowers">الأبراج</span>
+      </button>
+
+      <!-- Centre Raised Gold + -->
+      <button class="nav-btn-center" onclick="app.createNewReport()" title="New Report" id="navNewBtn">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+
+      <button class="nav-item" onclick="app.navTo('admin')" id="navAdmin">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span data-i18n="navAdmin">الإدارة</span>
+      </button>
+
+      <button class="nav-item" onclick="app.navTo('account')" id="navAccount">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span data-i18n="navAccount">حسابي</span>
+      </button>
+    </nav>
+  </div>
+<!-- BOTTOM SHEET MODAL (ACTIVITY PICKER) -->
+  <div class="modal-backdrop" id="activityModal" onclick="app.closeModal(event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title" data-i18n="selectActivity">اختيار النشاط الهندسي</div>
+      <input type="text" class="form-input" id="actSearchInput" placeholder="بحث عن نشاط..." oninput="app.filterActivityPicker(this.value)">
+      <div id="activityPickerList" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+        <!-- Filled dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-box" id="appToast">Notification</div>
+
+  <!-- CAMERA CAPTURE OVERLAY -->
+  <div class="cam-overlay" id="camOverlay">
+    <div style="display:flex; justify-content:space-between; align-items:center; color:#fff;">
+      <span style="font-weight:700;" data-i18n="liveCamera">كاميرا الموقع الحية</span>
+      <button onclick="app.closeCamera()" style="background:none; border:none; color:#fff; font-size:18px; cursor:pointer;">✕</button>
+    </div>
+    <div class="cam-preview-box">
+      <video id="camVideo" class="cam-video" autoplay playsinline></video>
+      <canvas id="camCanvas" style="display:none;"></canvas>
+    </div>
+    <div class="cam-shutter-bar">
+      <button class="cam-shutter-btn" onclick="app.snapPhoto()"></button>
+    </div>
+  </div>
+
+</div>
+
+<!-- =====================================================================
+     6. JAVASCRIPT LOGIC & ENGINE
+     ===================================================================== -->
+<script>
+/**
+ * 380 kV OHTL DAILY REPORT PROTOYPE ENGINE
+ * Single-file standalone implementation.
+ */
+
+// I18N DICTIONARY
+const i18n = {
+  ar: {
+    demoBannerText: "نموذج تصميم · بيانات تجريبية · الحدود والحسابات الهندسية غير مفعّلة لحد المراجعة المرخّصة",
+    kicker: "إنشاء خطوط هوائية 380 ك.ف",
+    appTitle: "التقرير اليومي",
+    navReports: "التقارير",
+    navTowers: "الأبراج",
+    navAdmin: "الإدارة",
+    navAccount: "حسابي",
+    totalReports: "إجمالي التقارير",
+    approved: "معتمد",
+    submitted: "مُرسل",
+    draft: "مسودة",
+    rejected: "مرفوض",
+    all: "الكل",
+    myReports: "تقاريري",
+    editedAfterSubmit: "معدلة بعد الإرسال",
+    missingBadge: "ناقص: {n}",
+    noReports: "لا توجد تقارير في هذا القسم.",
+    managerAlert: "توجد تقارير عُدّلت بواسطة المهندس بعد إرسالها. يرجى المراجعة.",
+    newReportTitle: "تقرير يومي جديد",
+    editReportTitle: "تعديل تقرير يومي",
+    viewReportTitle: "تفاصيل التقرير",
+    headerSection: "بيانات المشروع والموقع",
+    projectName: "المشروع",
+    date: "التاريخ",
+    weather: "الطقس",
+    windSpeed: "سرعة الرياح (م/ث)",
+    temperature: "درجة الحرارة (°م)",
+    circuit: "الدائرة",
+    contractor: "المقاول",
+    companyRep: "ممثل الشركة",
+    engineerName: "اسم المهندس",
+    fileNumber: "رقم الملف",
+    noActivityToday: "لا يوجد نشاط بالموقع اليوم",
+    noActivityNote: "ملاحظات عدم وجود نشاط",
+    towersSection: "أبراج العمل والأنشطة",
+    addTowerBtn: "+ إضافة برج للتقرير",
+    towerNo: "رقم البرج",
+    towerType: "نوع البرج",
+    bodyExt: "تمديد الجسم (Body Ext m)",
+    legExt: "تمديد الأرجل (Leg Ext m)",
+    addActBtn: "+ إضافة نشاط للبرج",
+    selectActivity: "اختيار النشاط الهندسي",
+    photosHeading: "الصور الحية الموثقة مع GPS (بحد أقصى 10)",
+    addPhoto: "التقاط صورة",
+    saveDraft: "حفظ كمسودة",
+    submitManager: "إرسال للمدير للمراجعة",
+    requiredCount: "المطلوب: {done}/{total}",
+    printExport: "طباعة / تصدير PDF",
+    approveBtn: "اعتماد التقرير",
+    rejectBtn: "رفض التقرير",
+    rejectReasonPrompt: "ملاحظات وتعليقات الرفض (إلزامية):",
+    editRejectedBtn: "تعديل وإعادة الإرسال",
+    engrReviewDisclaimer: "الحدود والحسابات الهندسية: بانتظار المراجعة الهندسية المرخّصة",
+accountsTitle: "إدارة المستخدمين والصلاحيات",
+    towersTitle: "سجل الأبراج 380 ك.ف",
+    searchTowers: "بحث في سجل الأبراج...",
+    searchAct: "بحث عن نشاط...",
+    liveCamera: "كاميرا الموقع الحية",
+    gpsDenied: "لا يوجد إحداثيات موقع",
+    statusDraft: "مسودة",
+    statusSubmitted: "مُرسل للمراجعة",
+    statusApproved: "معتمد",
+    statusRejected: "مرفوض مع ملاحظات",
+    clearData: "إعادة ضبط البيانات التجريبية",
+    switchRole: "تبديل الدور للتجربة:"
+  },
+  en: {
+    demoBannerText: "Design prototype · demo data · engineering limits and calculations disabled pending licensed review",
+    kicker: "380 kV OHTL Construction",
+    appTitle: "Daily Report",
+    navReports: "Reports",
+    navTowers: "Towers",
+    navAdmin: "Admin",
+    navAccount: "My Account",
+    totalReports: "Total Reports",
+    approved: "Approved",
+    submitted: "Submitted",
+    draft: "Draft",
+    rejected: "Rejected",
+    all: "All",
+    myReports: "My Reports",
+    editedAfterSubmit: "Edited after submit",
+    missingBadge: "Missing: {n}",
+    noReports: "No reports found in this view.",
+    managerAlert: "Reports were modified after submission. Please review.",
+    newReportTitle: "New Daily Report",
+    editReportTitle: "Edit Daily Report",
+    viewReportTitle: "Report Details",
+    headerSection: "Project & Site Header",
+    projectName: "Project Name",
+    date: "Date",
+    weather: "Weather",
+    windSpeed: "Wind Speed (m/s)",
+    temperature: "Temp (°C)",
+    circuit: "Circuit",
+    contractor: "Contractor",
+    companyRep: "Company Representative",
+    engineerName: "Site Engineer",
+    fileNumber: "File Number",
+    noActivityToday: "No activity on site today",
+    noActivityNote: "No-activity reason / remarks",
+    towersSection: "Towers & Field Activities",
+    addTowerBtn: "+ Add Tower to Report",
+    towerNo: "Tower Number",
+    towerType: "Tower Type",
+    bodyExt: "Body Ext (m)",
+    legExt: "Leg Ext (m)",
+    addActBtn: "+ Add Activity",
+    selectActivity: "Select Site Activity",
+    photosHeading: "Field Photos with GPS (Max 10)",
+    addPhoto: "Capture",
+    saveDraft: "Save as Draft",
+    submitManager: "Submit for Manager Review",
+    requiredCount: "Required: {done}/{total}",
+    printExport: "Print / PDF Export",
+    approveBtn: "Approve Report",
+    rejectBtn: "Reject Report",
+    rejectReasonPrompt: "Rejection comment (required):",
+    editRejectedBtn: "Edit & Resubmit",
+    engrReviewDisclaimer: "Engineering limits & calculations: pending licensed engineering review",
+    accountsTitle: "User Accounts & Roles",
+    towersTitle: "380 kV Tower Register",
+    searchTowers: "Search tower register...",
+    searchAct: "Search activities...",
+    liveCamera: "Live Site Camera",
+    gpsDenied: "No location GPS",
+    statusDraft: "Draft",
+    statusSubmitted: "Submitted",
+    statusApproved: "Approved",
+    statusRejected: "Rejected with comments",
+    clearData: "Reset Demo Data",
+    switchRole: "Switch active role (for testing):"
+  }
+};
+
+// ACTIVITIES CATALOG SCHEMAS (Generic & Data-Driven)
+const ACTIVITIES_CATALOG = [
+  {
+    key: "EXC",
+    name_ar: "حفريات القواعد (Excavation)",
+    name_en: "Foundation Excavation",
+    category: "civil",
+    fields: [
+      { key: "soil_type", label_ar: "نوع التربة", label_en: "Soil Classification", type: "select", options: ["صخرية (Rock)", "رملية (Sand)", "طميية (Clay)", "مختلطة (Mixed)"], required: true },
+      { key: "depth_m", label_ar: "العمق المنفذ (متر)", label_en: "Excavated Depth (m)", type: "number", required: true },
+      { key: "water_table", label_ar: "ظهور مياه جوفية؟", label_en: "Water Table Encountered?", type: "select", options: ["لا (No)", "نعم (Yes)"], required: false },
+      { key: "remarks", label_ar: "ملاحظات الحفر", label_en: "Excavation Remarks", type: "textarea", required: false }
+]
+  },
+  {
+    key: "REBAR",
+    name_ar: "حدادة القواعد والأعمدة (Rebar)",
+    name_en: "Rebar Installation",
+    category: "civil",
+    fields: [
+      { key: "leg_id", label_ar: "القاعدة / الأرجل", label_en: "Legs Checked", type: "select", options: ["جميع الأرجل (All 4 Legs)", "Leg A", "Leg B", "Leg C", "Leg D"], required: true },
+      { key: "chair_spacers", label_ar: "البسكوت الخرساني والغطاء مطابق؟", label_en: "Spacers & Concrete Cover OK?", type: "select", options: ["مطابق (Compliant)", "غير مطابق (Defective)"], required: true },
+      { key: "calc_weight_note", label_ar: "حساب أوزان التسليح", label_en: "Rebar Tonnage Calculation", type: "readonly_calc", placeholder: "pending licensed engineering review", required: false },
+      { key: "remarks", label_ar: "ملاحظات الحدادة", label_en: "Rebar Remarks", type: "text", required: false }
+    ]
+  },
+  {
+    key: "GND",
+    name_ar: "نظام التأريض (Grounding)",
+    name_en: "Tower Grounding",
+    category: "ee",
+    fields: [
+      { key: "gnd_type", label_ar: "نوع شبكة التأريض", label_en: "Grounding Arrangement", type: "select", options: ["حلقة كاملة (Ring)", "أقطاب وأوتاد (Rods)", "شعاعي (Radial Counterpoise)"], required: true },
+      { key: "depth_gnd", label_ar: "عمق دفن الموصل (متر)", label_en: "Conductor Burial Depth (m)", type: "number", required: true },
+      { key: "measured_ohm", label_ar: "المقاومة المقاسة (أوم Ω)", label_en: "Measured Resistance (Ω)", type: "number", required: true },
+      { key: "pass_fail_eng", label_ar: "معيار القبول الهندسي", label_en: "Acceptance Evaluation", type: "readonly_calc", placeholder: "pending licensed engineering review", required: false }
+    ]
+  },
+  {
+    key: "ERECT",
+    name_ar: "تركيب البرج (Tower Erection)",
+    name_en: "Tower Erection",
+    category: "ee",
+    fields: [
+      { key: "section_erected", label_ar: "المقطع المكتمل", label_en: "Erected Section", type: "select", options: ["Body Section 1", "Body Section 2", "Cross-arms", "Peak", "Full Tower"], required: true },
+      { key: "crane_capacity", label_ar: "حمولة الونش المستخدم (طن)", label_en: "Crane Capacity (Tons)", type: "number", required: false },
+      { key: "torque_checked", label_ar: "عزم شد البراغي (Torque) مفحوص؟", label_en: "Bolt Torque Verified?", type: "select", options: ["نعم (100% Checked)", "مكتمل جزئياً (Partial)", "لا (No)"], required: true },
+      { key: "remarks", label_ar: "ملاحظات التركيب", label_en: "Erection Notes", type: "textarea", required: false }
+    ]
+  },
+  {
+    key: "STR",
+    name_ar: "سحب الموصلات (Stringing)",
+    name_en: "Conductor Stringing",
+    category: "ee",
+    fields: [
+      { key: "str_phase", label_ar: "الطور / السلك", label_en: "Phase / Wire", type: "select", options: ["Top Phase", "Middle Phase", "Bottom Phase", "OPGW", "Earthwire"], required: true },
+      { key: "puller_tension", label_ar: "شد جهاز السحب (kN)", label_en: "Tension Machine (kN)", type: "number", required: false },
+      { key: "sag_check", label_ar: "حساب التهدل والارتخاء (Sag)", label_en: "Sag & Tension Check", type: "readonly_calc", placeholder: "pending licensed engineering review", required: false }
+    ]
+  }
+];
+
+// APPLICATION STATE & CONTROLLER
+class SiteReportApp {
+  constructor() {
+    this.currentLang = 'ar';
+    this.currentView = 'reports'; // reports, form, detail, towers, admin, account
+    this.activeFilter = 'all';
+
+    // Current Session User (Default Demo User)
+    this.currentUser = {
+      username: "tariq_ee",
+      full_name: "م. طارق العتيبي",
+      full_name_en: "Engr. Tariq Al-Otaibi",
+      role: "ee", // civil, ee, pm, admin
+      active: true
+    };
+
+    // Master Tower Register
+    this.towerRegister = [
+      { no: "T-013", type: "Suspension 380kV", section: "SEC-A" },
+      { no: "T-014", type: "Tension 380kV", section: "SEC-A" },
+      { no: "T-015", type: "Suspension 380kV", section: "SEC-B" },
+      { no: "T-016", type: "Gantry 380kV", section: "SEC-B" }
+    ];
+// Sample Reports Data
+    this.reports = [
+      {
+        id: "rep-001",
+        report_date: "2025-05-18",
+        author: "tariq_ee",
+        author_name: "م. طارق العتيبي",
+        stage: "DR",
+        status: "approved",
+        review_comment: "معتمد ومطابق لتعليمات المواصفات الفنية للخطوط 380 ك.ف.",
+        reviewed_by: "م. خالد (مدير المشروع)",
+        edited_after_submit: false,
+        data: {
+          header: {
+            project: "380kV OHTL - Demo Project",
+            contractor: "Demo Contractor Co.",
+            weather: "مشمس ومغبر (Sunny/Dusty)",
+            wind: 4.5,
+            temp: 39,
+            circuit: "Circuit 1",
+            company_rep: "عبدالله الشمري",
+            file_no: "SEC-380-994"
+          },
+          no_activity: false,
+          towers: [
+            {
+              no: "T-014",
+              ttype: "Tension 380kV",
+              body_ext: "0.0",
+              leg_ext: "+1.5",
+              acts: [
+                {
+                  k: "GND",
+                  d: { gnd_type: "حلقة كاملة (Ring)", depth_gnd: "1.2", measured_ohm: "4.8" },
+                  photos: [
+                    { dataUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23071a33'><rect width='100' height='100'/><text x='15' y='55' fill='%23f0cd7c' font-size='12'>380kV Photo</text></svg>", lat: "24.7136", lon: "46.6753", time: "10:15 AM" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        id: "rep-002",
+        report_date: "2025-05-19",
+        author: "tariq_ee",
+        author_name: "م. طارق العتيبي",
+        stage: "DR",
+        status: "submitted",
+        review_comment: "",
+        reviewed_by: "",
+        edited_after_submit: true, // triggers manager warning banner
+        data: {
+          header: {
+            project: "380kV OHTL - Demo Project",
+            contractor: "Demo Contractor Co.",
+            weather: "صافي (Clear)",
+            wind: 2.1,
+            temp: 36,
+            circuit: "Circuit 2",
+            company_rep: "سعود الدوسري",
+            file_no: "SEC-380-994"
+          },
+          no_activity: false,
+          towers: [
+            {
+              no: "T-015",
+              ttype: "Suspension 380kV",
+              body_ext: "+3.0",
+              leg_ext: "0.0",
+              acts: [
+                {
+                  k: "ERECT",
+                  d: { section_erected: "Body Section 1", torque_checked: "نعم (100% Checked)" },
+                  photos: []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        id: "rep-003",
+        report_date: "2025-05-20",
+        author: "tariq_ee",
+        author_name: "م. طارق العتيبي",
+        stage: "DR",
+        status: "draft",
+        review_comment: "",
+        reviewed_by: "",
+        edited_after_submit: false,
+        data: {
+          header: {
+            project: "380kV OHTL - Demo Project",
+            contractor: "Demo Contractor Co.",
+            weather: "رياح نشطة (Windy)",
+            wind: 12.0,
+            temp: 42,
+            circuit: "Circuit 1",
+            company_rep: "عبدالله الشمري",
+            file_no: "SEC-380-994"
+          },
+          no_activity: false,
+          towers: [
+            {
+              no: "T-016",
+              ttype: "Gantry 380kV",
+              body_ext: "0.0",
+              leg_ext: "0.0",
+              acts: [
+                {
+                  k: "EXC",
+                  d: { soil_type: "صخرية (Rock)" /* depth_m missing to demo validation */ },
+                  photos: []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ];
+
+    // Temporary working state for Form Editor
+    this.editingReport = null;
+    this.targetTowerIndexForAct = null;
+    this.targetActForPhoto = null;
+
+    // Camera Stream object
+    this.camStream = null;
+  }
+init() {
+    // Safety check: Unregister legacy service workers to prevent cached stale states
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(registrations => {
+        for (let reg of registrations) reg.unregister();
+      }).catch(() => {});
+    }
+
+    // Set offline indicator listener
+    window.addEventListener('online', () => this.updateOnlineStatus());
+    window.addEventListener('offline', () => this.updateOnlineStatus());
+    this.updateOnlineStatus();
+
+    this.render();
+  }
+
+  updateOnlineStatus() {
+    const offlineTag = document.getElementById('offlineTag');
+    if (!navigator.onLine) {
+      offlineTag.style.display = 'inline-block';
+    } else {
+      offlineTag.style.display = 'none';
+    }
+  }
+
+  t(key, params = {}) {
+    let str = (i18n[this.currentLang] && i18n[this.currentLang][key]) || key;
+    for (let k in params) {
+      str = str.split('{'+k+'}').join(params[k]);
+    }
+    return str;
+  }
+
+  toggleLanguage() {
+    this.currentLang = this.currentLang === 'ar' ? 'en' : 'ar';
+    document.documentElement.lang = this.currentLang;
+    document.documentElement.dir = this.currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('langToggleBtn').innerText = this.currentLang === 'ar' ? 'EN' : 'ع';
+    
+    // Update user display
+    this.updateUserChip();
+
+    // Re-render current view
+    this.render();
+  }
+
+  updateUserChip() {
+    const chip = document.getElementById('userChipLabel');
+    if (this.currentLang === 'ar') {
+      chip.innerText = `${this.currentUser.full_name} (${this.getRoleLabel(this.currentUser.role)})`;
+    } else {
+      chip.innerText = `${this.currentUser.full_name_en} (${this.currentUser.role.toUpperCase()})`;
+    }
+  }
+
+  getRoleLabel(role) {
+    switch(role) {
+      case 'civil': return 'مهندس مدني';
+      case 'ee': return 'مهندس كهرباء';
+      case 'pm': return 'مدير مشروع';
+      case 'admin': return 'أدمن';
+    }
+  }
+
+  showToast(msg) {
+    const toast = document.getElementById('appToast');
+    toast.innerText = msg;
+    toast.style.display = 'block';
+    setTimeout(() => {
+      toast.style.display = 'none';
+    }, 2800);
+  }
+
+  navTo(viewName) {
+    this.currentView = viewName;
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    
+    if (viewName === 'reports') document.getElementById('navReports').classList.add('active');
+    if (viewName === 'towers') document.getElementById('navTowers').classList.add('active');
+    if (viewName === 'admin') document.getElementById('navAdmin').classList.add('active');
+    if (viewName === 'account') document.getElementById('navAccount').classList.add('active');
+
+    // Hide or show bottom nav in form view
+    document.getElementById('bottomNavContainer').style.display = (viewName === 'form') ? 'none' : 'flex';
+
+    this.render();
+  }
+
+  /* =====================================================================
+     VIEW RENDERERS
+     ===================================================================== */
+  render() {
+    const container = document.getElementById('appContent');
+    container.innerHTML = '';
+
+    // Update safety banner string
+    document.getElementById('safetyBanner').querySelector('span').innerText = this.t('demoBannerText');
+    document.querySelector('.brand-kicker').innerText = this.t('kicker');
+    document.querySelector('.brand-title').innerText = this.t('appTitle');
+
+    // Update nav labels
+    document.querySelector('#navReports span').innerText = this.t('navReports');
+    document.querySelector('#navTowers span').innerText = this.t('navTowers');
+    document.querySelector('#navAdmin span').innerText = this.t('navAdmin');
+    document.querySelector('#navAccount span').innerText = this.t('navAccount');
+
+    if (this.currentView === 'reports') {
+this.renderReportsList(container);
+    } else if (this.currentView === 'form') {
+      this.renderReportForm(container);
+    } else if (this.currentView === 'detail') {
+      this.renderReportDetail(container);
+    } else if (this.currentView === 'towers') {
+      this.renderTowersView(container);
+    } else if (this.currentView === 'admin') {
+      this.renderAdminView(container);
+    } else if (this.currentView === 'account') {
+      this.renderAccountView(container);
+    }
+  }
+
+  /* ---------------------------------------------------------------------
+     1. REPORTS LIST VIEW (SUMMARY + CARDS)
+     --------------------------------------------------------------------- */
+  renderReportsList(container) {
+    // Summary Donut Calculations
+    const counts = { approved: 0, submitted: 0, draft: 0, rejected: 0 };
+    this.reports.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; });
+    const total = this.reports.length;
+
+    // Calculate SVG donut stroke dash offsets
+    const r = 40;
+    const circ = 2 * Math.PI * r;
+    const pApp = total ? (counts.approved / total) * circ : 0;
+    const pSub = total ? (counts.submitted / total) * circ : 0;
+    const pDrf = total ? (counts.draft / total) * circ : 0;
+    const pRej = total ? (counts.rejected / total) * circ : 0;
+
+    // Manager alert banner check
+    const hasEditedReports = this.reports.some(r => r.edited_after_submit && (this.currentUser.role === 'pm' || this.currentUser.role === 'admin'));
+
+    const summaryCardHtml = `
+      ${hasEditedReports ? `
+        <div class="manager-alert-banner">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>${this.t('managerAlert')}</span>
+        </div>
+      ` : ''}
+
+      <div class="glass-card summary-card">
+        <!-- Tower Watermark SVG Line-art -->
+        <svg class="summary-watermark" viewBox="0 0 100 100" fill="none" stroke="#d4a64a" stroke-width="2">
+          <polygon points="50,10 20,90 80,90"/>
+          <line x1="50" y1="10" x2="50" y2="90"/>
+          <line x1="32" y1="60" x2="68" y2="60"/>
+          <line x1="25" y1="78" x2="75" y2="78"/>
+          <line x1="38" y1="40" x2="62" y2="40"/>
+        </svg>
+
+        <div class="summary-content">
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12"/>
+              <!-- Approved segment -->
+              <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--st-approved)" stroke-width="12"
+                stroke-dasharray="${pApp} ${circ}" stroke-dashoffset="0" stroke-linecap="round"/>
+              <!-- Submitted segment -->
+              <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--st-submitted)" stroke-width="12"
+                stroke-dasharray="${pSub} ${circ}" stroke-dashoffset="-${pApp}" stroke-linecap="round"/>
+              <!-- Draft segment -->
+              <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--st-draft)" stroke-width="12"
+                stroke-dasharray="${pDrf} ${circ}" stroke-dashoffset="-${pApp + pSub}" stroke-linecap="round"/>
+              <!-- Rejected segment -->
+              <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--st-rejected)" stroke-width="12"
+                stroke-dasharray="${pRej} ${circ}" stroke-dashoffset="-${pApp + pSub + pDrf}" stroke-linecap="round"/>
+            </svg>
+            <div class="donut-total">
+              <span class="donut-total-val num-ltr">${total}</span>
+              <span class="donut-total-lbl">${this.t('totalReports')}</span>
+            </div>
+          </div>
+<div class="summary-legend">
+            <div class="legend-item">
+              <div class="legend-item-top">
+                <span class="legend-dot" style="background:var(--st-approved)"></span>
+                <span>${this.t('approved')}</span>
+              </div>
+              <span class="legend-val num-ltr">${counts.approved}</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-item-top">
+                <span class="legend-dot" style="background:var(--st-submitted)"></span>
+                <span>${this.t('submitted')}</span>
+              </div>
+              <span class="legend-val num-ltr">${counts.submitted}</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-item-top">
+                <span class="legend-dot" style="background:var(--st-draft)"></span>
+                <span>${this.t('draft')}</span>
+              </div>
+              <span class="legend-val num-ltr">${counts.draft}</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-item-top">
+                <span class="legend-dot" style="background:var(--st-rejected)"></span>
+                <span>${this.t('rejected')}</span>
+              </div>
+              <span class="legend-val num-ltr">${counts.rejected}</span>
+            </div>
+          </div>
+        </div>
+      </div>`
+    ;
+
+    // Filter Chips
+    const filters = [
+      { id: 'all', label: this.t('all') },
+      { id: 'my', label: this.t('myReports') },
+      { id: 'draft', label: this.t('draft') },
+      { id: 'submitted', label: this.t('submitted') },
+      { id: 'approved', label: this.t('approved') },
+      { id: 'rejected', label: this.t('rejected') },
+      { id: 'edited', label: this.t('editedAfterSubmit') }
+    ];
+
+    const filterChipsHtml = `
+      <div class="filter-scroller no-print">
+        ${filters.map(f => `
+          <button class="filter-chip ${this.activeFilter === f.id ? 'active' : ''}" 
+                  onclick="app.setFilter('${f.id}')">
+            ${f.label}
+          </button>`
+        ).join('')}
+      </div>`
+    ;
+
+    // Filter reports
+    const filteredReports = this.reports.filter(r => {
+      if (this.activeFilter === 'my') return r.author === this.currentUser.username;
+      if (this.activeFilter === 'draft') return r.status === 'draft';
+      if (this.activeFilter === 'submitted') return r.status === 'submitted';
+      if (this.activeFilter === 'approved') return r.status === 'approved';
+      if (this.activeFilter === 'rejected') return r.status === 'rejected';
+      if (this.activeFilter === 'edited') return r.edited_after_submit === true;
+      return true;
+    });
+
+    let reportsListHtml = `<div style="display:flex; flex-direction:column; gap:12px;">`;
+
+    if (filteredReports.length === 0) {
+      reportsListHtml += `
+        <div class="glass-card" style="text-align:center; padding:34px; color:var(--text-muted);">
+          ${this.t('noReports')}
+        </div>`
+      ;
+    } else {
+      filteredReports.forEach(r => {
+        const missingCount = this.computeMissingCount(r);
+        const statusColor = `var(--st-${r.status})`;
+
+        reportsListHtml += `
+          <div class="glass-card report-card" onclick="app.viewReportDetail('${r.id}')">
+            <div class="report-status-rail" style="background:${statusColor}; box-shadow:0 0 8px ${statusColor};"></div>
+            
+            <div class="report-header">
+              <div class="report-title-grp">
+                <span class="report-proj">${r.data.header.project}</span>
+                <span class="report-date num-ltr">${r.report_date} · ${r.data.header.circuit || '380kV'}</span>
+              </div>
+              <div class="status-badge" style="background:rgba(255,255,255,0.08); color:${statusColor};">
+                <span class="status-dot" style="background:${statusColor};"></span>
+                <span>${this.t('status' + r.status.charAt(0).toUpperCase() + r.status.slice(1))}</span>
+              </div>
+            </div>
+<!-- Tower pills list -->
+            <div class="report-towers-row">
+              ${(r.data.towers || []).map(tw => `
+                <span class="tower-pill num-ltr">🗼 ${tw.no} (${tw.ttype.split(' ')[0]})</span>`
+              ).join('')}
+              ${r.data.no_activity ? `<span class="tower-pill" style="color:var(--st-warning)">⚠️ ${this.t('noActivityToday')}</span>` : ''}
+            </div>
+
+            <div class="report-footer-meta">
+              <span>${r.author_name}</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${r.edited_after_submit ? `<span class="edited-badge">${this.t('editedAfterSubmit')}</span>` : ''}
+                ${r.status === 'draft' && missingCount > 0 ? `
+                  <span class="validation-warn-chip">${this.t('missingBadge', {n: missingCount})}</span>`
+                 : ''}
+                <span class="num-ltr">→</span>
+              </div>
+            </div>
+          </div>`
+        ;
+      });
+    }
+
+    reportsListHtml += `</div>`;
+
+    container.innerHTML = summaryCardHtml + filterChipsHtml + reportsListHtml;
+  }
+
+  setFilter(filterId) {
+    this.activeFilter = filterId;
+    this.render();
+  }
+
+  computeMissingCount(rep) {
+    let missing = 0;
+    if (!rep.data.header.project) missing++;
+    if (!rep.data.header.weather) missing++;
+    if (!rep.data.towers || rep.data.towers.length === 0) {
+      if (!rep.data.no_activity) missing++;
+    } else {
+      rep.data.towers.forEach(t => {
+        (t.acts || []).forEach(act => {
+          const schema = ACTIVITIES_CATALOG.find(c => c.key === act.k);
+          if (schema) {
+            schema.fields.forEach(f => {
+              if (f.required && (act.d[f.key] === undefined || act.d[f.key] === '')) {
+                missing++;
+              }
+            });
+          }
+        });
+      });
+    }
+    return missing;
+  }
+
+  /* ---------------------------------------------------------------------
+     2. NEW / EDIT REPORT FORM
+     --------------------------------------------------------------------- */
+  createNewReport() {
+    // Only civil & ee can create
+    if (this.currentUser.role !== 'civil' && this.currentUser.role !== 'ee' && this.currentUser.role !== 'admin') {
+      this.showToast("المشاهدة والمراجعة فقط لصلاحيات المدير");
+      return;
+    }
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    this.editingReport = {
+      id: "rep-" + Date.now().toString(36),
+      report_date: todayStr,
+      author: this.currentUser.username,
+      author_name: this.currentUser.full_name,
+      stage: "DR",
+      status: "draft",
+      review_comment: "",
+      reviewed_by: "",
+      edited_after_submit: false,
+      data: {
+        header: {
+          project: "380kV OHTL - Demo Project",
+          contractor: "Demo Contractor Co.",
+          weather: "صافي (Clear)",
+          wind: 3.5,
+          temp: 38,
+          circuit: "Circuit 1",
+          company_rep: "عبدالله الشمري",
+          file_no: "SEC-380-994"
+        },
+        no_activity: false,
+        no_activity_note: "",
+        towers: [
+          {
+            no: "T-013",
+            ttype: "Suspension 380kV",
+            body_ext: "0.0",
+            leg_ext: "0.0",
+            acts: []
+          }
+        ]
+      }
+    };
+
+    this.currentView = 'form';
+    this.render();
+  }
+
+  renderReportForm(container) {
+    const rep = this.editingReport;
+    const reqDone = this.calculateFormProgress();
+
+    let html = `
+      <!-- Sticky Progress Ring Strip -->
+      <div class="form-progress-bar no-print">
+        <div class="progress-pill">
+          <svg class="mini-ring" viewBox="0 0 36 36">
+            <path stroke="rgba(255,255,255,0.15)" stroke-width="4" fill="none"
+              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+<path stroke="var(--gold-base)" stroke-width="4" stroke-dasharray="${(reqDone.done / (reqDone.total || 1)) * 100}, 100" fill="none"
+              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+          </svg>
+          <span>${this.t('requiredCount', { done: reqDone.done, total: reqDone.total })}</span>
+        </div>
+        <button class="lang-btn" onclick="app.navTo('reports')">✕ إلغاء</button>
+      </div>
+
+      <!-- Header Card -->
+      <div class="glass-card">
+        <h3 style="font-size:15px; font-weight:800; color:#fff; margin-bottom:12px;">${this.t('headerSection')}</h3>
+        
+        <div class="form-group">
+          <label class="form-label">${this.t('projectName')} <span class="required-star">*</span></label>
+          <input type="text" class="form-input" id="inp_proj" value="${rep.data.header.project}" oninput="app.updateFormHeader('project', this.value)">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">${this.t('date')} <span class="required-star">*</span></label>
+            <input type="date" class="form-input num-ltr" value="${rep.report_date}" onchange="app.editingReport.report_date = this.value; app.render();">
+          </div>
+          <div class="form-group">
+            <label class="form-label">${this.t('circuit')}</label>
+            <select class="form-select" onchange="app.updateFormHeader('circuit', this.value)">
+              <option value="Circuit 1" ${rep.data.header.circuit === 'Circuit 1' ? 'selected' : ''}>Circuit 1</option>
+              <option value="Circuit 2" ${rep.data.header.circuit === 'Circuit 2' ? 'selected' : ''}>Circuit 2</option>
+              <option value="Both" ${rep.data.header.circuit === 'Both' ? 'selected' : ''}>Both Circuits</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">${this.t('weather')} <span class="required-star">*</span></label>
+            <select class="form-select" onchange="app.updateFormHeader('weather', this.value)">
+              <option value="صافي (Clear)" ${rep.data.header.weather.includes('Clear') ? 'selected' : ''}>صافي (Clear)</option>
+              <option value="مشمس ومغبر (Dusty)" ${rep.data.header.weather.includes('Dusty') ? 'selected' : ''}>مشمس ومغبر (Dusty)</option>
+              <option value="رياح نشطة (Windy)" ${rep.data.header.weather.includes('Windy') ? 'selected' : ''}>رياح نشطة (Windy)</option>
+              <option value="ماطر (Rainy)" ${rep.data.header.weather.includes('Rainy') ? 'selected' : ''}>ماطر (Rainy)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">${this.t('windSpeed')}</label>
+            <input type="number" step="0.1" class="form-input num-ltr" value="${rep.data.header.wind}" oninput="app.updateFormHeader('wind', this.value)">
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <span style="font-size:13px; font-weight:700; color:var(--gold-hi);">${this.t('noActivityToday')}</span>
+          <label class="switch">
+            <input type="checkbox" ${rep.data.no_activity ? 'checked' : ''} onchange="app.toggleNoActivity(this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        ${rep.data.no_activity ? `
+          <div class="form-group" style="margin-top:8px;">
+            <label class="form-label">${this.t('noActivityNote')} <span class="required-star">*</span></label>
+            <textarea class="form-textarea" rows="2" oninput="app.editingReport.data.no_activity_note = this.value">${rep.data.no_activity_note || ''}</textarea>
+          </div>`
+         : ''}
+      </div>
+    `;
+// Towers & Activities List
+    if (!rep.data.no_activity) {
+      html += `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 4px;">
+          <h3 style="font-size:15px; font-weight:800; color:#fff;">${this.t('towersSection')}</h3>
+          <button class="btn btn-ghost" style="width:auto; padding:6px 14px; font-size:12px; min-height:36px;" onclick="app.addTowerToForm()">
+            ${this.t('addTowerBtn')}
+          </button>
+        </div>`
+      ;
+
+      rep.data.towers.forEach((tw, twIdx) => {
+        html += `
+          <div class="tower-form-card">
+            <div class="tower-card-header">
+              <span style="font-weight:800; font-size:14px; color:var(--gold-hi);">🗼 ${tw.no}</span>
+              <button onclick="app.removeTowerFromForm(${twIdx})" style="background:none; border:none; color:var(--st-rejected); font-size:12px; cursor:pointer;">✕ حذف البرج</button>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">${this.t('towerNo')}</label>
+                <select class="form-select num-ltr" onchange="app.updateTowerProp(${twIdx}, 'no', this.value)">
+                  ${this.towerRegister.map(r => `
+                    <option value="${r.no}" ${tw.no === r.no ? 'selected' : ''}>${r.no} (${r.type})</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">${this.t('towerType')}</label>
+                <input type="text" class="form-input" value="${tw.ttype}" readonly style="opacity:0.8;">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">${this.t('bodyExt')}</label>
+                <input type="text" class="form-input num-ltr" value="${tw.body_ext}" oninput="app.updateTowerProp(${twIdx}, 'body_ext', this.value)">
+              </div>
+              <div class="form-group">
+                <label class="form-label">${this.t('legExt')}</label>
+                <input type="text" class="form-input num-ltr" value="${tw.leg_ext}" oninput="app.updateTowerProp(${twIdx}, 'leg_ext', this.value)">
+              </div>
+            </div>
+
+            <!-- Activities inside this tower -->
+            <div style="margin-top:10px;">
+              ${(tw.acts || []).map((act, actIdx) => this.renderActivityInnerCard(twIdx, act, actIdx)).join('')}
+              
+              <button class="btn btn-ghost" style="margin-top:10px; padding:8px; font-size:12px; min-height:38px; border-style:dashed;"
+                onclick="app.openActivityPicker(${twIdx})">
+                ${this.t('addActBtn')}
+              </button>
+            </div>
+          </div>`
+        ;
+      });
+    }
+
+    // Form Footer Actions
+    html += `
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px; margin-bottom:40px;">
+        <button class="btn btn-primary" onclick="app.submitCurrentForm(true)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>${this.t('submitManager')}</span>
+        </button>
+        <button class="btn btn-ghost" onclick="app.submitCurrentForm(false)">
+          <span>${this.t('saveDraft')}</span>
+        </button>
+      </div>`
+    ;
+
+    container.innerHTML = html;
+  }
+
+  renderActivityInnerCard(twIdx, act, actIdx) {
+    const schema = ACTIVITIES_CATALOG.find(c => c.key === act.k);
+    if (!schema) return '';
+
+    return `
+      <div class="act-inner-card">
+        <div class="act-header">
+          <span style="font-weight:700; font-size:13px; color:#fff;">⚡ ${this.currentLang === 'ar' ? schema.name_ar : schema.name_en}</span>
+          <button class="btn-del-act" onclick="app.removeActivityFromTower(${twIdx}, ${actIdx})">✕ حذف</button>
+        </div>
+<!-- Render fields from schema -->
+        ${schema.fields.map(f => {
+          const val = act.d[f.key] !== undefined ? act.d[f.key] : '';
+          const lbl = this.currentLang === 'ar' ? f.label_ar : f.label_en;
+          
+          if (f.type === 'select') {
+            return `
+              <div class="form-group">
+                <label class="form-label">${lbl} ${f.required ? '<span class="required-star">*</span>' : ''}</label>
+                <select class="form-select" onchange="app.updateActField(${twIdx}, ${actIdx}, '${f.key}', this.value)">
+                  <option value="">-- اختيار --</option>
+                  ${f.options.map(opt => `<option value="${opt}" ${val === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                </select>
+              </div>`
+            ;
+          } else if (f.type === 'textarea') {
+            return `
+              <div class="form-group">
+                <label class="form-label">${lbl} ${f.required ? '<span class="required-star">*</span>' : ''}</label>
+                <textarea class="form-textarea" rows="2" oninput="app.updateActField(${twIdx}, ${actIdx}, '${f.key}', this.value)">${val}</textarea>
+              </div>`
+            ;
+          } else if (f.type === 'readonly_calc') {
+            return `
+              <div class="engr-safety-box">
+                <div style="font-weight:700; color:var(--gold-hi); margin-bottom:2px;">${lbl}</div>
+                <div>🔒 ${this.t('engrReviewDisclaimer')}</div>
+              </div>`
+            ;
+          } else {
+            return `
+              <div class="form-group">
+                <label class="form-label">${lbl} ${f.required ? '<span class="required-star">*</span>' : ''}</label>
+                <input type="${f.type === 'number' ? 'number' : 'text'}" class="form-input" value="${val}"
+                  oninput="app.updateActField(${twIdx}, ${actIdx}, '${f.key}', this.value)">
+              </div>`
+            ;
+          }
+        }).join('')}
+
+        <!-- Photo Strip for Activity -->
+        <div style="margin-top:8px;">
+          <label class="form-label" style="font-size:11px;">${this.t('photosHeading')}</label>
+          <div class="photo-strip">
+            <button class="btn-camera-add" onclick="app.openCameraOverlay(${twIdx}, ${actIdx})">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>+ التقاط</span>
+            </button>
+            ${(act.photos || []).map((p, pIdx) => `
+              <div class="photo-thumb-wrap">
+                <img src="${p.dataUrl}" alt="Site Photo">
+                <div class="photo-gps-tag num-ltr">${p.lat ? `${p.lat}, ${p.lon}` : 'No GPS'}</div>
+              </div>`
+            ).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  updateFormHeader(field, val) {
+    this.editingReport.data.header[field] = val;
+    this.renderProgressBarOnly();
+  }
+
+  toggleNoActivity(val) {
+    this.editingReport.data.no_activity = val;
+    this.render();
+  }
+
+  addTowerToForm() {
+    this.editingReport.data.towers.push({
+      no: "T-014",
+      ttype: "Tension 380kV",
+      body_ext: "0.0",
+      leg_ext: "0.0",
+      acts: []
+    });
+    this.render();
+  }
+
+  removeTowerFromForm(idx) {
+    this.editingReport.data.towers.splice(idx, 1);
+    this.render();
+  }
+
+  updateTowerProp(idx, prop, val) {
+    this.editingReport.data.towers[idx][prop] = val;
+    if (prop === 'no') {
+      const match = this.towerRegister.find(r => r.no === val);
+      if (match) this.editingReport.data.towers[idx].ttype = match.type;
+    }
+    this.render();
+  }
+
+  openActivityPicker(twIdx) {
+    this.targetTowerIndexForAct = twIdx;
+    const modal = document.getElementById('activityModal');
+    this.filterActivityPicker('');
+    modal.classList.add('active');
+  }
+
+  closeModal(e) {
+    document.getElementById('activityModal').classList.remove('active');
+  }
+filterActivityPicker(query) {
+    const list = document.getElementById('activityPickerList');
+    const filtered = ACTIVITIES_CATALOG.filter(c => 
+      c.name_ar.toLowerCase().includes(query.toLowerCase()) || 
+      c.name_en.toLowerCase().includes(query.toLowerCase()) || 
+      c.key.toLowerCase().includes(query.toLowerCase())
+    );
+
+    list.innerHTML = filtered.map(c => `
+      <div class="filter-chip" style="width:100%; justify-content:space-between; border-radius:12px; padding:10px;"
+        onclick="app.selectActivityForTower('${c.key}')">
+        <span>${this.currentLang === 'ar' ? c.name_ar : c.name_en}</span>
+        <span class="num-ltr" style="font-size:10px; opacity:0.7;">[${c.key}]</span>
+      </div>`
+    ).join('');
+  }
+
+  selectActivityForTower(key) {
+    if (this.targetTowerIndexForAct !== null) {
+      this.editingReport.data.towers[this.targetTowerIndexForAct].acts.push({
+        k: key,
+        d: {},
+        photos: []
+      });
+      document.getElementById('activityModal').classList.remove('active');
+      this.render();
+    }
+  }
+
+  removeActivityFromTower(twIdx, actIdx) {
+    this.editingReport.data.towers[twIdx].acts.splice(actIdx, 1);
+    this.render();
+  }
+
+  updateActField(twIdx, actIdx, fieldKey, val) {
+    this.editingReport.data.towers[twIdx].acts[actIdx].d[fieldKey] = val;
+    this.renderProgressBarOnly();
+  }
+
+  calculateFormProgress() {
+    let total = 2; // project + weather
+    let done = 0;
+    const rep = this.editingReport;
+    if (!rep) return { done: 0, total: 1 };
+
+    if (rep.data.header.project) done++;
+    if (rep.data.header.weather) done++;
+
+    if (rep.data.no_activity) {
+      total++;
+      if (rep.data.no_activity_note) done++;
+    } else {
+      (rep.data.towers || []).forEach(tw => {
+        (tw.acts || []).forEach(act => {
+          const schema = ACTIVITIES_CATALOG.find(c => c.key === act.k);
+          if (schema) {
+            schema.fields.forEach(f => {
+              if (f.required) {
+                total++;
+                if (act.d[f.key] !== undefined && act.d[f.key] !== '') done++;
+              }
+            });
+          }
+        });
+      });
+    }
+
+    return { done, total };
+  }
+
+  renderProgressBarOnly() {
+    const reqDone = this.calculateFormProgress();
+    const pill = document.querySelector('.form-progress-bar .progress-pill span');
+    if (pill) pill.innerText = this.t('requiredCount', { done: reqDone.done, total: reqDone.total });
+  }
+
+  submitCurrentForm(toSubmit) {
+    const rep = this.editingReport;
+    const missing = this.computeMissingCount(rep);
+
+    if (toSubmit && missing > 0) {
+      alert(`تنبيه: لا يمكن الإرسال، يوجد ${missing} حقول إلزامية ناقصة. يرجى إكمالها أولاً.`);
+      return;
+    }
+
+    // Flag if edited after being submitted once
+    if (rep.status === 'submitted' || rep.status === 'approved') {
+      rep.edited_after_submit = true;
+    }
+
+    rep.status = toSubmit ? 'submitted' : 'draft';
+
+    // Save or update in array
+    const existingIdx = this.reports.findIndex(r => r.id === rep.id);
+    if (existingIdx >= 0) {
+      this.reports[existingIdx] = rep;
+    } else {
+      this.reports.unshift(rep);
+    }
+
+    this.showToast(toSubmit ? "تم إرسال التقرير للمدير بنجاح" : "تم حفظ المسودة بنجاح");
+    this.navTo('reports');
+  }
+
+  /* ---------------------------------------------------------------------
+     3. REPORT DETAIL & PRINT PREVIEW VIEW
+     --------------------------------------------------------------------- */
+  viewReportDetail(repId) {
+    const rep = this.reports.find(r => r.id === repId);
+    if (!rep) return;
+    this.editingReport = rep;
+    this.currentView = 'detail';
+    this.render();
+  }
+
+  renderReportDetail(container) {
+    const rep = this.editingReport;
+    const isManager = this.currentUser.role === 'pm' || this.currentUser.role === 'admin';
+    const isAuthor = this.currentUser.username === rep.author;
+    const statusColor = `var(--st-${rep.status})`;
+let html = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn btn-ghost no-print" style="width:auto; padding:6px 14px; min-height:36px;" onclick="app.navTo('reports')">
+          ← ${this.t('navReports')}
+        </button>
+        <button class="btn btn-primary no-print" style="width:auto; padding:6px 14px; min-height:36px;" onclick="window.print()">
+          🖨️ ${this.t('printExport')}
+        </button>
+      </div>
+
+      <div class="glass-card">
+        <div class="report-header">
+          <div>
+            <span class="brand-kicker">${rep.data.header.project}</span>
+            <h2 style="font-size:18px; font-weight:800; color:#fff;" class="num-ltr">${rep.report_date}</h2>
+          </div>
+          <div class="status-badge" style="background:rgba(255,255,255,0.08); color:${statusColor};">
+            <span class="status-dot" style="background:${statusColor};"></span>
+            <span>${this.t('status' + rep.status.charAt(0).toUpperCase() + rep.status.slice(1))}</span>
+          </div>
+        </div>
+
+        ${rep.review_comment ? `
+          <div style="margin-top:12px; padding:10px; background:rgba(255,107,107,0.1); border-radius:10px; border:1px solid rgba(255,107,107,0.3);">
+            <div style="font-size:11px; font-weight:700; color:var(--st-rejected);">ملاحظة اعتماد المدير:</div>
+            <div style="font-size:13px; color:#fff;">${rep.review_comment}</div>
+          </div>`
+         : ''}
+
+        <!-- Key-Value Specs Table -->
+        <table style="width:100%; border-collapse:collapse; margin-top:14px; font-size:12.5px;">
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+            <td style="padding:6px 0; color:var(--text-muted);">${this.t('circuit')}</td>
+            <td style="padding:6px 0; font-weight:700; text-align:end;" class="num-ltr">${rep.data.header.circuit}</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+            <td style="padding:6px 0; color:var(--text-muted);">${this.t('weather')} / ${this.t('windSpeed')}</td>
+            <td style="padding:6px 0; font-weight:700; text-align:end;" class="num-ltr">${rep.data.header.weather} · ${rep.data.header.wind} m/s</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+            <td style="padding:6px 0; color:var(--text-muted);">${this.t('contractor')}</td>
+            <td style="padding:6px 0; font-weight:700; text-align:end;">${rep.data.header.contractor}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0; color:var(--text-muted);">${this.t('engineerName')}</td>
+            <td style="padding:6px 0; font-weight:700; text-align:end;">${rep.author_name}</td>
+          </tr>
+        </table>
+      </div>`
+    ;
+
+    // Towers Detailed Section
+    if (rep.data.no_activity) {
+      html += `
+        <div class="glass-card" style="text-align:center; padding:20px;">
+          <span style="font-size:16px; font-weight:700; color:var(--gold-hi);">⚠️ ${this.t('noActivityToday')}</span>
+          <p style="color:var(--text-muted); font-size:13px; margin-top:6px;">${rep.data.no_activity_note || 'لا توجد ملاحظات إضافية'}</p>
+        </div>`
+      ;
+    } else {
+      (rep.data.towers || []).forEach(tw => {
+        html += `
+          <div class="glass-card">
+            <h4 style="font-size:15px; font-weight:800; color:var(--gold-hi); margin-bottom:8px;">
+              🗼 برج: <span class="num-ltr">${tw.no}</span> (${tw.ttype})
+            </h4>
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+              Extension: Body ${tw.body_ext}m | Leg ${tw.leg_ext}m
+            </div>
+
+            <!-- Activities breakdown -->
+            ${(tw.acts || []).map(act => {
+const schema = ACTIVITIES_CATALOG.find(c => c.key === act.k);
+              return `
+                <div class="act-inner-card" style="margin-top:8px;">
+                  <span style="font-weight:700; font-size:13px; color:#fff;">⚡ ${schema ? (this.currentLang === 'ar' ? schema.name_ar : schema.name_en) : act.k}</span>
+                  
+                  <div style="margin-top:6px; font-size:12px;">
+                    ${Object.entries(act.d).map(([k, v]) => `
+                      <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px dashed rgba(255,255,255,0.05);">
+                        <span style="color:var(--text-muted);">${k}:</span>
+                        <span style="font-weight:600;" class="num-ltr">${v}</span>
+                      </div>`
+                    ).join('')}
+                  </div>
+
+                  <!-- Photos in Detail View -->
+                  ${(act.photos && act.photos.length > 0) ? `
+                    <div class="photo-strip" style="margin-top:8px;">
+                      ${act.photos.map(p => `
+                        <div class="photo-thumb-wrap">
+                          <img src="${p.dataUrl}" alt="Photo">
+                          <div class="photo-gps-tag num-ltr">${p.lat ? `${p.lat}, ${p.lon}` : 'No GPS'}</div>
+                        </div>`
+                      ).join('')}
+                    </div>`
+                   : ''}
+                </div>`
+              ;
+            }).join('')}
+          </div>`
+        ;
+      });
+    }
+
+    // Manager / Author Interactive Action Bars
+    html += `<div class="no-print" style="margin-top:10px; margin-bottom:30px; display:flex; flex-direction:column; gap:10px;">`;
+
+    if (isManager && rep.status === 'submitted') {
+      html += `
+        <button class="btn btn-success" onclick="app.managerApprove('${rep.id}')">
+          ✓ ${this.t('approveBtn')}
+        </button>
+        <button class="btn btn-danger" onclick="app.managerRejectPrompt('${rep.id}')">
+          ✕ ${this.t('rejectBtn')}
+        </button>`
+      ;
+    }
+
+    if (isAuthor && (rep.status === 'draft' || rep.status === 'rejected')) {
+      html += `
+        <button class="btn btn-primary" onclick="app.currentView='form'; app.render();">
+          ✏️ ${this.t('editRejectedBtn')}
+        </button>`
+      ;
+    }
+
+    html += `</div>`;
+
+    container.innerHTML = html;
+  }
+
+  managerApprove(repId) {
+    const rep = this.reports.find(r => r.id === repId);
+    if (!rep) return;
+    rep.status = 'approved';
+    rep.reviewed_by = this.currentUser.full_name;
+    rep.edited_after_submit = false;
+    this.showToast("تم اعتماد التقرير بنجاح");
+    this.render();
+  }
+
+  managerRejectPrompt(repId) {
+    const reason = prompt(this.t('rejectReasonPrompt'));
+    if (!reason || reason.trim() === '') {
+      alert("سبب الرفض إلزامي للتقارير الهندسية.");
+      return;
+    }
+    const rep = this.reports.find(r => r.id === repId);
+    if (!rep) return;
+    rep.status = 'rejected';
+    rep.review_comment = reason;
+    rep.reviewed_by = this.currentUser.full_name;
+    this.showToast("تم إرجاع التقرير للمهندس للتصحيح");
+    this.render();
+  }
+
+  /* ---------------------------------------------------------------------
+     4. TOWERS REGISTER SCREEN
+     --------------------------------------------------------------------- */
+  renderTowersView(container) {
+    let html = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font-size:18px; font-weight:800; color:#fff;">${this.t('towersTitle')}</h2>
+      </div>
+
+      <input type="text" class="form-input" placeholder="${this.t('searchTowers')}" oninput="app.filterTowers(this.value)">
+
+      <div id="towersList" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+${this.towerRegister.map(tw => `
+          <div class="glass-card" style="padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <span style="font-size:16px; font-weight:800; color:var(--gold-hi);" class="num-ltr">${tw.no}</span>
+              <div style="font-size:12px; color:var(--text-muted);">${tw.type}</div>
+            </div>
+            <span class="status-badge" style="background:rgba(212,166,74,0.15); color:var(--gold-hi);">${tw.section}</span>
+          </div>`
+        ).join('')}
+      </div>`
+    ;
+
+    container.innerHTML = html;
+  }
+
+  filterTowers(query) {
+    const list = document.getElementById('towersList');
+    const filtered = this.towerRegister.filter(t => t.no.toLowerCase().includes(query.toLowerCase()) || t.type.toLowerCase().includes(query.toLowerCase()));
+    list.innerHTML = filtered.map(tw => `
+      <div class="glass-card" style="padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span style="font-size:16px; font-weight:800; color:var(--gold-hi);" class="num-ltr">${tw.no}</span>
+          <div style="font-size:12px; color:var(--text-muted);">${tw.type}</div>
+        </div>
+        <span class="status-badge" style="background:rgba(212,166,74,0.15); color:var(--gold-hi);">${tw.section}</span>
+      </div>`
+    ).join('');
+  }
+
+  /* ---------------------------------------------------------------------
+     5. ADMIN SCREEN
+     --------------------------------------------------------------------- */
+  renderAdminView(container) {
+    let html = `
+      <h2 style="font-size:18px; font-weight:800; color:#fff; margin-bottom:12px;">${this.t('accountsTitle')}</h2>
+      
+      <div class="glass-card">
+        <h4 style="font-size:14px; font-weight:700; color:var(--gold-hi); margin-bottom:10px;">حسابات المهندسين والمدراء بالمشروع</h4>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div>
+              <div style="font-weight:700;">م. طارق العتيبي (الحساب الحالي)</div>
+              <div style="font-size:11px; color:var(--text-muted);">tariq_ee · مهندس كهرباء</div>
+            </div>
+            <span class="status-badge" style="background:rgba(56,193,114,0.15); color:var(--st-approved);">نشط</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div>
+              <div style="font-weight:700;">م. حسام (مهندس مدني)</div>
+              <div style="font-size:11px; color:var(--text-muted);">hossam_civil · مهندس مدني</div>
+            </div>
+            <span class="status-badge" style="background:rgba(56,193,114,0.15); color:var(--st-approved);">نشط</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:8px 0;">
+            <div>
+              <div style="font-weight:700;">م. خالد المنصور (مدير المشروع)</div>
+              <div style="font-size:11px; color:var(--text-muted);">khaled_pm · مدير مشروع</div>
+            </div>
+            <span class="status-badge" style="background:rgba(56,193,114,0.15); color:var(--st-approved);">نشط</span>
+          </div>
+        </div>
+      </div>`
+    ;
+
+    container.innerHTML = html;
+  }
+
+  /* ---------------------------------------------------------------------
+     6. MY ACCOUNT SCREEN
+     --------------------------------------------------------------------- */
+  renderAccountView(container) {
+    let html = `
+      <div class="glass-card" style="text-align:center; padding:24px 16px;">
+        <div style="width:68px; height:68px; border-radius:50%; background:var(--gold-grad); color:#040b17; font-size:28px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 12px;">
+${this.currentUser.full_name.charAt(2)}
+        </div>
+        <h3 style="font-size:17px; font-weight:800; color:#fff;">${this.currentUser.full_name}</h3>
+        <p style="font-size:12px; color:var(--gold-hi); margin-top:2px;">${this.getRoleLabel(this.currentUser.role)} · ${this.currentUser.username}</p>
+        <span class="num-ltr" style="font-size:10px; color:var(--text-muted); display:block; margin-top:6px;">App Version 4.1.0-OHTL (Offline-Ready)</span>
+      </div>
+
+      <!-- Quick Role Switcher for Test Evaluation -->
+      <div class="glass-card">
+        <h4 style="font-size:13px; font-weight:700; color:var(--gold-hi); margin-bottom:10px;">${this.t('switchRole')}</h4>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="filter-chip ${this.currentUser.role === 'ee' ? 'active' : ''}" onclick="app.switchDemoRole('ee')">مهندس كهرباء (EE)</button>
+          <button class="filter-chip ${this.currentUser.role === 'civil' ? 'active' : ''}" onclick="app.switchDemoRole('civil')">مهندس مدني (Civil)</button>
+          <button class="filter-chip ${this.currentUser.role === 'pm' ? 'active' : ''}" onclick="app.switchDemoRole('pm')">مدير مشروع (PM)</button>
+          <button class="filter-chip ${this.currentUser.role === 'admin' ? 'active' : ''}" onclick="app.switchDemoRole('admin')">أدمن (Admin)</button>
+        </div>
+      </div>
+
+      <div class="glass-card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:700; font-size:13px;">حالة المزامنة والرفع (Sync Outbox)</div>
+          <div style="font-size:11px; color:var(--text-muted);">جميع التقارير والصور متزامنة محلياً</div>
+        </div>
+        <button class="btn btn-ghost" style="width:auto; padding:6px 14px; min-height:36px;" onclick="app.showToast('تمت المزامنة بنجاح')">
+          مزامنة الآن 🔄
+        </button>
+      </div>
+
+      <button class="btn btn-danger" style="margin-top:14px;" onclick="location.reload()">
+        ${this.t('clearData')}
+      </button>`
+    ;
+
+    container.innerHTML = html;
+  }
+
+  switchDemoRole(role) {
+    this.currentUser.role = role;
+    if (role === 'civil') {
+      this.currentUser.full_name = "م. حسام الدين";
+      this.currentUser.full_name_en = "Engr. Hossam";
+    } else if (role === 'pm') {
+      this.currentUser.full_name = "م. خالد المنصور";
+      this.currentUser.full_name_en = "Engr. Khaled";
+    } else {
+      this.currentUser.full_name = "م. طارق العتيبي";
+      this.currentUser.full_name_en = "Engr. Tariq";
+    }
+    this.updateUserChip();
+    this.showToast(`تم تبديل الدور إلى: ${this.getRoleLabel(role)}`);
+    this.render();
+  }
+
+  /* ---------------------------------------------------------------------
+     7. CAMERA STREAM & GPS SIMULATION
+     --------------------------------------------------------------------- */
+  openCameraOverlay(twIdx, actIdx) {
+    this.targetTowerIndexForAct = twIdx;
+    this.targetActForPhoto = actIdx;
+
+    const overlay = document.getElementById('camOverlay');
+    overlay.classList.add('active');
+
+    const video = document.getElementById('camVideo');
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+        .then(stream => {
+          this.camStream = stream;
+          video.srcObject = stream;
+        })
+        .catch(() => {
+          // Camera permission fallback
+          console.warn("Camera permission denied or camera not found. Fallback mode enabled.");
+        });
+    }
+  }
+
+  closeCamera() {
+    if (this.camStream) {
+      this.camStream.getTracks().forEach(t => t.stop());
+      this.camStream = null;
+    }
+    document.getElementById('camOverlay').classList.remove('active');
+  }
+
+  snapPhoto() {
+    const video = document.getElementById('camVideo');
+    const canvas = document.getElementById('camCanvas');
+    canvas.width = 640;
+    canvas.height = 480;
+    const ctx = canvas.getContext('2d');
+if (this.camStream) {
+      ctx.drawImage(video, 0, 0, 640, 480);
+    } else {
+      // Draw simulated camera snapshot if running on desktop or camera blocked
+      ctx.fillStyle = "#0c2a52";
+      ctx.fillRect(0, 0, 640, 480);
+      ctx.fillStyle = "#f0cd7c";
+      ctx.font = "24px sans-serif";
+      ctx.fillText("380kV Site Photo Capture", 160, 240);
+    }
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+
+    // Simulated GPS metadata
+    const photoObj = {
+      dataUrl,
+      lat: "24.7136",
+      lon: "46.6753",
+      accuracy: "3.2m",
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    const act = this.editingReport.data.towers[this.targetTowerIndexForAct].acts[this.targetActForPhoto];
+    if (!act.photos) act.photos = [];
+    if (act.photos.length >= 10) {
+      alert("الحد الأقصى للصور في كل نشاط هو 10 صور");
+      this.closeCamera();
+      return;
+    }
+
+    act.photos.push(photoObj);
+    this.closeCamera();
+    this.showToast("تم التقاط الصورة وتوثيق الموقع بنجاح");
+    this.render();
+  }
+}
+
+// Global engine instance
+const app = new SiteReportApp();
+window.addEventListener('DOMContentLoaded', () => {
+  app.init();
+});
+</script>
+
+</body>
+</html>
