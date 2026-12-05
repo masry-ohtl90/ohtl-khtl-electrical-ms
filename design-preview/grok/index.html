@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040b17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="color-scheme" content="dark">
+<title>التقرير اليومي · Daily Report</title>
+<script>
+(function(){
+  try{
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});
+    }
+    if(window.caches&&caches.keys){
+      caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});
+    }
+  }catch(e){}
+})();
+</script>
+<style>
+:root{
+  --bg:#040b17;--n1:#071a33;--n2:#0c2a52;--card0:#0f2a4f;--card1:#0a1d38;
+  --gold:#d4a64a;--goldh:#f0cd7c;--text:#e9eef6;--muted:#8fa3bd;--label:#b7c6da;
+  --ok:#38c172;--sub:#5aa2ff;--draft:#8fa3bd;--rej:#ff6b6b;--warn:#d4a64a;
+  --line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.05);--in:#06142a;--inb:#2a4468;
+  --max:560px;--r:20px;--safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{min-height:100%;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;}
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(ellipse 90% 55% at 100% -10%,rgba(12,42,82,.95),transparent 55%),
+    radial-gradient(ellipse 55% 40% at 0% 20%,rgba(212,166,74,.09),transparent 50%),
+    linear-gradient(rgba(255,255,255,.032) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.032) 1px,transparent 1px);
+  background-size:auto,auto,34px 34px,34px 34px;
+  background-attachment:fixed;
+}
+button,input,select,textarea{font-family:inherit;color:inherit;}
+button{cursor:pointer;border:none;background:none;}
+img{max-width:100%;display:block;}
+.latin{direction:ltr;unicode-bidi:isolate;}
+.app{max-width:var(--max);margin-inline:auto;min-height:100dvh;position:relative;padding-bottom:calc(96px + var(--safe-b));}
+.hdr{
+  position:sticky;top:0;z-index:80;
+  display:flex;align-items:center;gap:8px;
+  padding:10px 14px 12px;
+  background:rgba(4,11,23,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.hdr::after{
+  content:"";position:absolute;inset-inline:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--goldh),var(--gold),transparent);
+}
+.hdr-titles{flex:1;min-width:0;}
+.kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;}
+.h-title{font-size:19px;font-weight:700;line-height:1.2;}
+.chip-role{
+  flex-shrink:0;font-size:11px;font-weight:700;color:var(--goldh);
+  border:1px solid rgba(212,166,74,.55);border-radius:999px;padding:6px 10px;white-space:nowrap;
+}
+.lang-btn{
+  flex-shrink:0;min-width:44px;min-height:44px;border-radius:999px;
+  background:#071a33;color:var(--gold);font-weight:800;font-size:12px;border:1px solid rgba(212,166,74,.35);
+}
+.offline-dot{
+  width:8px;height:8px;border-radius:50%;background:#38c172;box-shadow:0 0 8px #38c172;flex-shrink:0;
+}
+.offline-dot.off{background:#ff6b6b;box-shadow:0 0 8px #ff6b6b;}
+.page{padding:12px 14px 20px;}
+.demo-banner{
+  display:block;width:100%;border-radius:999px;padding:8px 14px;margin-bottom:12px;
+  font-size:11.5px;line-height:1.45;text-align:center;font-weight:650;
+  color:#f0cd7c;background:rgba(212,166,74,.13);border:1px solid rgba(212,166,74,.35);
+}
+.offline-banner{
+  display:flex;align-items:center;gap:8px;border-radius:14px;padding:10px 12px;margin-bottom:12px;
+  background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.35);color:#ff8a8a;font-size:13px;font-weight:650;
+}
+.card{
+  background:linear-gradient(180deg,var(--card0),var(--card1));
+  border:1px solid var(--line);border-radius:var(--r);padding:16px;
+  box-shadow:0 14px 40px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);
+  position:relative;
+}
+.card + .card{margin-top:12px;}
+.press{transition:transform .15s ease;}
+.press:active{transform:scale(.98);}
+.summary{display:flex;gap:14px;align-items:center;overflow:hidden;min-height:132px;}
+.summary .wm{position:absolute;inset-inline-end:-8px;bottom:-12px;opacity:.14;width:128px;height:128px;pointer-events:none;}
+.donut-wrap{position:relative;width:118px;height:118px;flex-shrink:0;}
+.donut-wrap svg{display:block;}
+.donut-c{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  pointer-events:none;
+}
+.donut-c b{font-size:22px;font-weight:800;line-height:1;}
+.donut-c span{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.legend{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0;}
+.leg{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--label);}
+.leg i{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.leg b{margin-inline-start:auto;font-variant-numeric:tabular-nums;color:var(--text);}
+.goldline{position:absolute;inset-inline:0;bottom:0;height:2px;overflow:hidden;border-radius:0 0 20px 20px;}
+.goldline span{
+  display:block;height:100%;width:38%;
+  background:linear-gradient(90deg,transparent,var(--goldh),var(--gold),transparent);
+  animation:flow 4s ease-in-out infinite;
+}
+@keyframes flow{0%{transform:translateX(-120%);}100%{transform:translateX(280%);}}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px 0 4px;padding-bottom:4px;}
+.filters::-webkit-scrollbar{display:none;}
+.fchip{
+  flex-shrink:0;min-height:40px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;
+  color:var(--label);background:var(--glass);border:1px solid var(--line);white-space:nowrap;
+}
+.fchip.on{
+  color:#071a33;background:linear-gradient(135deg,var(--goldh),var(--gold));
+  border-color:transparent;box-shadow:0 6px 18px rgba(212,166,74,.28);
+}
+.mgr-banner{
+  margin:8px 0 12px;padding:10px 12px;border-radius:14px;font-size:13px;font-weight:650;
+  background:rgba(212,166,74,.12);border:1px solid rgba(212,166,74,.3);color:var(--goldh);
+}
+.rcard{
+  display:block;width:100%;text-align:start;padding:14px 14px 14px 14px;
+  border-radius:18px;margin-top:10px;position:relative;overflow:hidden;
+}
+.rail{position:absolute;inset-block:10px;inset-inline-start:0;width:4px;border-radius:4px;}
+.rail.approved{background:var(--ok);box-shadow:0 0 10px var(--ok);}
+.rail.submitted{background:var(--sub);box-shadow:0 0 10px var(--sub);}
+.rail.draft{background:var(--draft);}
+.rail.rejected{background:var(--rej);box-shadow:0 0 10px var(--rej);}
+.rcard-top{display:flex;align-items:flex-start;gap:8px;padding-inline-start:10px;}
+.rcard h3{font-size:15px;font-weight:750;flex:1;}
+.rcard .meta{padding-inline-start:10px;margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.5;}
+.badges{display:flex;flex-wrap:wrap;gap:6px;padding-inline-start:10px;margin-top:8px;}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;
+  font-size:11.5px;font-weight:750;
+}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+.badge.approved{color:#7eecab;background:rgba(56,193,114,.13);}
+.badge.submitted{color:#9cc5ff;background:rgba(90,162,255,.13);}
+.badge.draft{color:#b7c6da;background:rgba(143,163,189,.13);}
+.badge.rejected{color:#ff9a9a;background:rgba(255,107,107,.13);}
+.badge.miss{color:var(--goldh);background:rgba(212,166,74,.13);}
+.badge.warn{color:var(--goldh);background:rgba(212,166,74,.13);}
+.badge.off{color:#ffb4b4;background:rgba(255,107,107,.12);}
+.empty{
+  text-align:center;padding:48px 16px;color:var(--muted);
+}
+.empty svg{margin:0 auto 12px;opacity:.7;}
+.empty h3{color:var(--text);font-size:17px;margin-bottom:6px;}
+.skel{height:92px;border-radius:18px;margin-top:10px;
+  background:linear-gradient(90deg,#0a1d38 0%,#123056 50%,#0a1d38 100%);background-size:200% 100%;
+  animation:sh 1.2s ease infinite;}
+@keyframes sh{0%{background-position:100% 0;}100%{background-position:-100% 0;}}
+.sec-title{font-size:17px;font-weight:750;margin:4px 0 10px;}
+.label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.4px;color:var(--label);margin:12px 0 6px;}
+.req{color:var(--gold);margin-inline-start:3px;}
+.field input,.field select,.field textarea,.in{
+  width:100%;min-height:48px;border-radius:14px;background:var(--in);border:1px solid var(--inb);
+  padding:12px 14px;font-size:16px;outline:none;color:var(--text);
+}
+.field textarea{min-height:96px;resize:vertical;line-height:1.45;}
+.field input:focus,.field select:focus,.field textarea:focus,.in:focus{
+  border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,166,74,.28);
+}
+.field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 22px,calc(100% - 12px) 22px;background-size:6px 6px,6px 6px;background-repeat:no-repeat;}
+[dir=rtl] .field select{background-position:18px 22px,12px 22px;}
+.err{color:#ff8a8a;font-size:12px;margin-top:5px;font-weight:650;display:none;}
+.invalid .err{display:block;}
+.invalid input,.invalid select,.invalid textarea{border-color:#ff6b6b;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.yn{display:flex;gap:8px;}
+.yn button{
+  flex:1;min-height:44px;border-radius:999px;border:1px solid var(--inb);background:var(--in);font-weight:750;font-size:14px;color:var(--label);
+}
+.yn button.on{border-color:var(--gold);color:#071a33;background:linear-gradient(135deg,var(--goldh),var(--gold);}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chips button{
+  min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--inb);background:var(--in);font-size:13px;font-weight:700;color:var(--label);
+}
+.chips button.on{color:#071a33;background:linear-gradient(135deg,var(--goldh),var(--gold);border-color:transparent;}
+.note-fixed{font-size:13px;color:var(--muted);line-height:1.5;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed var(--inb);}
+.ro{
+  width:100%;min-height:48px;border-radius:14px;background:#050d1c;border:1px dashed #3a5478;
+  padding:12px 14px;font-size:14px;color:var(--muted);display:flex;align-items:center;
+}
+.toggle{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 8px;
+}
+.sw{width:48px;height:28px;border-radius:999px;background:#1a2e4a;position:relative;flex-shrink:0;border:1px solid var(--inb);}
+.sw i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:.2s;}
+.sw.on{background:rgba(212,166,74,.25);border-color:var(--gold);}
+.sw.on i{inset-inline-start:23px;background:var(--goldh);}
+.prog{
+  position:sticky;top:56px;z-index:70;display:flex;align-items:center;gap:10px;
+  margin:0 14px 8px;padding:8px 12px;border-radius:999px;
+  background:rgba(7,26,51,.88);border:1px solid var(--line);backdrop-filter:blur(12px);
+  width:auto;
+}
+.prog svg{display:block;}
+.prog b{font-size:13px;font-weight:750;}
+.prog span{font-size:12px;color:var(--muted);}
+.tcard{padding:14px;border-radius:18px;background:rgba(0,0,0,.18);border:1px solid var(--line);margin-top:12px;}
+.tcard-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.tcard-h h3{flex:1;font-size:16px;font-weight:750;}
+.icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line);}
+.icon-btn.danger{color:#ff8a8a;}
+.act{
+  margin-top:10px;padding:12px;border-radius:16px;background:rgba(4,11,23,.45);position:relative;
+  border:1px solid var(--line);padding-inline-start:16px;
+}
+.act::before{
+  content:"";position:absolute;inset-block:10px;inset-inline-start:0;width:3px;border-radius:3px;
+  background:linear-gradient(180deg,var(--goldh),var(--gold));
+}
+.act-h{display:flex;align-items:center;gap:8px;}
+.act-h h4{flex:1;font-size:15px;font-weight:750;}
+.tbl{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13px;}
+.tbl th{font-size:11px;color:var(--muted);font-weight:700;text-align:start;padding:0 6px;}
+.tbl td{padding:0 4px;}
+.tbl input{min-height:42px;font-size:16px;}
+.photos{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none;}
+.photos::-webkit-scrollbar{display:none;}
+.ph{width:76px;height:76px;border-radius:12px;object-fit:cover;border:1px solid var(--line);flex-shrink:0;}
+.ph-add,.ph-wrap{width:76px;height:76px;flex-shrink:0;border-radius:12px;position:relative;}
+.ph-add{border:1px dashed var(--gold);color:var(--gold);display:grid;place-items:center;background:rgba(212,166,74,.06);}
+.ph-x{position:absolute;top:2px;inset-inline-end:2px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:14px;}
+.ph-meta{position:absolute;bottom:2px;inset-inline:2px;font-size:8px;color:#fff;background:rgba(0,0,0,.5);border-radius:6px;padding:1px 3px;text-align:center;}
+.btn{
+  min-height:48px;border-radius:999px;padding:0 18px;font-size:15px;font-weight:800;width:100%;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-p{color:#071a33;background:linear-gradient(135deg,var(--goldh),var(--gold));box-shadow:0 8px 22px rgba(212,166,74,.28);}
+.btn-g{color:var(--goldh);background:transparent;border:1px solid rgba(212,166,74,.45);}
+.btn-d{color:#ffd0d0;background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.35);}
+.btn[disabled]{opacity:.45;pointer-events:none;}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+.miss-box{margin-top:10px;padding:12px;border-radius:14px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);display:none;}
+.miss-box.show{display:block;}
+.miss-box h4{color:#ff9a9a;font-size:14px;margin-bottom:6px;}
+.miss-box li{font-size:13px;color:#ffd0d0;margin-inline-start:18px;line-height:1.5;}
+.kv{width:100%;font-size:14px;}
+.kv tr td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top;}
+.kv tr td:first-child{color:var(--muted);width:42%;padding-inline-end:8px;font-size:12.5px;font-weight:700;}
+.expand{margin-top:8px;}
+.expand > button{width:100%;text-align:start;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-weight:750;}
+.expand .body{display:none;padding:10px 4px 4px;}
+.expand.open .body{display:block;}
+.comment{margin-top:12px;}
+.nav{
+  position:fixed;z-index:90;inset-inline:0;bottom:calc(12px + var(--safe-b));
+  width:92%;max-width:420px;margin-inline:auto;
+  display:flex;align-items:flex-end;justify-content:space-around;
+  background:rgba(7,26,51,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(212,166,74,.28);border-radius:999px;padding:8px 10px 8px;
+  box-shadow:0 12px 40px rgba(0,0,0,.45);
+}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);min-height:44px;justify-content:center;position:relative;font-size:10px;font-weight:700;}
+.ni svg{width:22px;height:22px;}
+.ni.on{color:var(--goldh);}
+.ni.on::after{content:"";position:absolute;bottom:2px;width:14px;height:2px;border-radius:2px;background:var(--gold);}
+.fab-wrap{width:62px;flex:0 0 62px;position:relative;}
+.fab{
+  position:absolute;left:50%;bottom:18px;transform:translateX(-50%);
+  width:62px;height:62px;border-radius:50%;
+  background:linear-gradient(135deg,var(--goldh),var(--gold));color:#071a33;
+  display:grid;place-items:center;
+  box-shadow:0 0 0 6px var(--bg),0 10px 24px rgba(212,166,74,.4);
+  z-index:2;
+}
+.fab svg{width:28px;height:28px;}
+.sheet-back{
+  position:fixed;inset:0;z-index:200;background:rgba(2,6,14,.62);backdrop-filter:blur(8px);
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.sheet{
+  width:100%;max-width:var(--max);background:linear-gradient(180deg,#0c2a52,#071a33);
+  border:1px solid var(--line);border-bottom:none;border-radius:26px 26px 0 0;
+  padding:10px 16px calc(20px + var(--safe-b));max-height:86dvh;overflow:auto;
+  animation:up .25s ease;
+}
+@keyframes up{from{transform:translateY(24px);opacity:.6;}to{transform:none;opacity:1;}}
+.handle{width:42px;height:4px;border-radius:4px;background:rgba(255,255,255,.2);margin:4px auto 12px;}
+.search{margin-bottom:10px;}
+.pick{width:100%;text-align:start;padding:12px;border-radius:14px;border:1px solid var(--line);margin-bottom:8px;background:rgba(255,255,255,.03);}
+.pick b{display:block;font-size:15px;}
+.pick span{font-size:12px;color:var(--muted);}
+.toast{
+  position:fixed;z-index:400;left:50%;bottom:calc(92px + var(--safe-b));transform:translateX(-50%);
+  max-width:90%;background:#071a33;border:1px solid var(--gold);color:var(--text);
+  padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;
+}
+.toast.show{display:block;animation:fade .2s ease;}
+@keyframes fade{from{opacity:0;transform:translateX(-50%) translateY(6px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+.cam{
+  position:fixed;inset:0;z-index:300;background:#000;display:flex;flex-direction:column;
+}
+.cam video{flex:1;width:100%;object-fit:cover;background:#000;}
+.cam-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px calc(18px + var(--safe-b));}
+.cam-close{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:20px;}
+.shutter{width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:var(--gold);box-shadow:0 0 0 4px rgba(212,166,74,.35);}
+.cam-count{color:#fff;font-weight:800;min-width:48px;text-align:center;}
+.cam-err{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:#ddd;}
+.ulist{display:flex;flex-direction:column;gap:8px;}
+.uitem{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line);}
+.uitem h4{font-size:14px;}
+.uitem p{font-size:12px;color:var(--muted);}
+.tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--gold);}
+.mini{display:flex;gap:6px;flex-shrink:0;}
+.mini button{min-height:36px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:750;border:1px solid var(--line);color:var(--label);}
+.hkv{font-size:14px;color:var(--muted);line-height:1.7;}
+.hkv b{color:var(--text);font-weight:750;}
+.rej-box{margin:10px 0;padding:12px;border-radius:14px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);}
+.edit-box{margin:10px 0;padding:12px;border-radius:14px;background:rgba(212,166,74,.1);border:1px solid rgba(212,166,74,.3);color:var(--goldh);font-size:13px;}
+.focus-ring:focus-visible{outline:2px solid var(--goldh);outline-offset:2px;}
+@media(max-width:360px){
+  .page{padding:10px;}
+  .row2{grid-template-columns:1fr;}
+  .h-title{font-size:17px;}
+  .donut-wrap{transform:scale(.9);transform-origin:center;}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;}
+}
+@media print{
+  body{background:#fff!important;color:#111!important;background-image:none!important;}
+  .hdr,.nav,.fab,.demo-banner,.prog,.actions,.ni,.lang-btn,.filters,.offline-banner,.toast,.sheet-back,.cam,
+  .btn,.icon-btn,.ph-add,.ph-x,.comment .btn, [data-act="print"]{display:none!important;}
+  .app{padding:0;max-width:none;}
+  .page{padding:0;}
+  .card,.tcard,.act,.rcard{background:#fff!important;border:1px solid #ccc!important;box-shadow:none!important;color:#111!important;break-inside:avoid;}
+  .label,.meta,td{color:#333!important;}
+  .photos{flex-wrap:wrap;overflow:visible;}
+  .ph-wrap,.ph{width:calc(50% - 8px);height:auto;aspect-ratio:4/3;}
+  a{color:#111;}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="overlay"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+"use strict";
+const APP_VER="4.0.0-demo";
+const STORE="ohtl-dr-demo-v4";
+const PROJECT="380kV OHTL - Demo Project";
+const CONTRACTOR="Demo Contractor Co.";
+
+const I={
+  app:{ar:"التقرير اليومي",en:"Daily Report"},
+  kicker:{ar:"خط هوائي 380 ك.ف",en:"380 kV OHTL"},
+  demo:{ar:"نموذج تصميم · بيانات تجريبية · الحدود والحسابات الهندسية غير مفعّلة لحد المراجعة المرخّصة",
+        en:"Design prototype · demo data · engineering limits and calculations disabled pending licensed review"},
+  nav_reports:{ar:"التقارير",en:"Reports"},
+  nav_towers:{ar:"الأبراج",en:"Towers"},
+  nav_new:{ar:"جديد",en:"New"},
+  nav_admin:{ar:"الإدارة",en:"Admin"},
+  nav_me:{ar:"حسابي",en:"Account"},
+  all:{ar:"الكل",en:"All"},
+  mine:{ar:"تقاريري",en:"My reports"},
+  drafts:{ar:"مسودات",en:"Drafts"},
+  submitted:{ar:"مُرسل",en:"Submitted"},
+  approved:{ar:"معتمد",en:"Approved"},
+  rejected:{ar:"مرفوض",en:"Rejected"},
+  editedf:{ar:"معدّلة بعد الإرسال",en:"Edited after submit"},
+  draft:{ar:"مسودة",en:"Draft"},
+  empty:{ar:"لا توجد تقارير هنا.",en:"No reports here."},
+  empty_t:{ar:"لا أبراج مطابقة.",en:"No towers match."},
+  total:{ar:"الإجمالي",en:"Total"},
+  missing:{ar:"ناقص",en:"Missing"},
+  nup:{ar:"غير مرفوع",en:"Not uploaded"},
+  offline:{ar:"بدون اتصال",en:"Offline"},
+  hdr:{ar:"بيانات التقرير",en:"Report header"},
+  project:{ar:"المشروع",en:"Project"},
+  date:{ar:"التاريخ",en:"Date"},
+  weather:{ar:"الطقس",en:"Weather"},
+  wind:{ar:"سرعة الرياح (m/s)",en:"Wind speed (m/s)"},
+  temp:{ar:"درجة الحرارة (°C)",en:"Temperature (°C)"},
+  circuit:{ar:"الدائرة",en:"Circuit"},
+  crep:{ar:"ممثل الشركة",en:"Company representative"},
+  eng:{ar:"اسم المهندس",en:"Engineer name"},
+  fileno:{ar:"الرقم الوظيفي",en:"Engineer file number"},
+  contractor:{ar:"المقاول",en:"Contractor"},
+  noact:{ar:"لا يوجد نشاط اليوم",en:"No activity today"},
+  noact_n:{ar:"ملاحظة اليوم",en:"Today's note"},
+  towers:{ar:"الأبراج",en:"Towers"},
+  add_tower:{ar:"إضافة برج",en:"Add tower"},
+  tno:{ar:"رقم البرج",en:"Tower number"},
+  ttype:{ar:"نوع البرج",en:"Tower type"},
+  body_ext:{ar:"تمديد الجسم",en:"Body extension"},
+  leg_ext:{ar:"تمديد الرجل",en:"Leg extension"},
+  add_act:{ar:"إضافة نشاط",en:"Add activity"},
+  pick_t:{ar:"اختيار برج",en:"Pick a tower"},
+  pick_a:{ar:"اختيار نشاط",en:"Pick an activity"},
+  search:{ar:"بحث",en:"Search"},
+  save_d:{ar:"حفظ كمسودة",en:"Save as draft"},
+  save_s:{ar:"حفظ وإرسال للمدير",en:"Save and send to manager"},
+  save_c:{ar:"حفظ التعديلات",en:"Save changes"},
+  reqf:{ar:"الحقول المطلوبة",en:"Required"},
+  miss_h:{ar:"ناقص:",en:"Missing:"},
+  photos:{ar:"صور",en:"Photos"},
+  del:{ar:"حذف",en:"Delete"},
+  detail:{ar:"تفاصيل التقرير",en:"Report detail"},
+  print:{ar:"تصدير / طباعة PDF",en:"Export / print PDF"},
+  approve:{ar:"اعتماد",en:"Approve"},
+  reject:{ar:"رفض",en:"Reject"},
+  comment:{ar:"تعليق المدير",en:"Manager comment"},
+  comment_ph:{ar:"سبب الرفض مطلوب",en:"Rejection reason required"},
+  edit:{ar:"تعديل",en:"Edit"},
+  back:{ar:"رجوع",en:"Back"},
+  cam_no:{ar:"لا يمكن فتح الكاميرا. التقاط مباشر فقط — لا رفع من المعرض.",en:"Camera unavailable. Live capture only — no gallery upload."},
+  loc_no:{ar:"بدون موقع",en:"no location"},
+  maxph:{ar:"الحد 10 صور لكل نشاط",en:"Maximum 10 photos per activity"},
+  saved:{ar:"تم حفظ المسودة",en:"Draft saved"},
+  sent:{ar:"تم إرسال التقرير",en:"Report submitted"},
+  synced:{ar:"اكتملت المزامنة",en:"Sync complete"},
+  sync_fail:{ar:"فشلت المزامنة — بقيت العناصر في قائمة الانتظار",en:"Sync failed — items kept in queue"},
+  need_online:{ar:"المزامنة تحتاج اتصالاً",en:"Sync needs a connection"},
+  approved_ok:{ar:"تم الاعتماد",en:"Approved"},
+  rejected_ok:{ar:"تم الرفض",en:"Rejected"},
+  need_c:{ar:"التعليق مطلوب عند الرفض",en:"A comment is required to reject"},
+  signout:{ar:"تسجيل الخروج (إعادة تحميل العرض)",en:"Sign out (reload demo)"},
+  sync:{ar:"مزامنة الآن",en:"Sync now"},
+  waiting:{ar:"تقارير بانتظار الرفع",en:"reports waiting to upload"},
+  chg_pw:{ar:"تغيير كلمة المرور",en:"Change password"},
+  pw:{ar:"كلمة المرور الجديدة",en:"New password"},
+  pw2:{ar:"تأكيد كلمة المرور",en:"Confirm password"},
+  pw_ok:{ar:"تم تحديث كلمة المرور",en:"Password updated"},
+  pw_bad:{ar:"٨ أحرف على الأقل، ويجب أن تتطابق",en:"At least 8 characters, and both must match"},
+  role:{ar:"الدور",en:"Role"},
+  ver:{ar:"إصدار التطبيق",en:"App version"},
+  demo_role:{ar:"معاينة دور (تجريبي)",en:"Preview role (demo)"},
+  accounts:{ar:"الحسابات",en:"Accounts"},
+  create_u:{ar:"إنشاء مهندس",en:"Create engineer"},
+  user:{ar:"اسم المستخدم",en:"Username"},
+  fname:{ar:"الاسم الكامل",en:"Full name"},
+  tmp:{ar:"كلمة مرور مؤقتة",en:"Temporary password"},
+  gen:{ar:"توليد",en:"Generate"},
+  create:{ar:"إنشاء الحساب",en:"Create account"},
+  reset:{ar:"إعادة تعيين",en:"Reset"},
+  sus:{ar:"إيقاف",en:"Suspend"},
+  actv:{ar:"تفعيل",en:"Activate"},
+  add_t:{ar:"إضافة برج",en:"Add tower"},
+  fnd:{ar:"نوع الأساس",en:"Foundation type"},
+  sec:{ar:"المقطع",en:"Section"},
+  save:{ar:"حفظ",en:"Save"},
+  close:{ar:"إغلاق",en:"Close"},
+  yes:{ar:"نعم",en:"Yes"},
+  no:{ar:"لا",en:"No"},
+  capture:{ar:"التقاط",en:"Capture"},
+  remarks:{ar:"ملاحظات",en:"Remarks"},
+  qty:{ar:"الكمية",en:"Quantity"},
+  loc:{ar:"الموقع",en:"Location"},
+  done:{ar:"مكتمل",en:"Complete"},
+  eng_pending:{ar:"بانتظار المراجعة الهندسية المرخّصة",en:"pending licensed engineering review"},
+  bucket_note:{ar:"حذف صورة من التقرير لا يحذف الملف من التخزين الخاص (لا سياسة حذف).",en:"Deleting a photo from a report does not delete the stored file from the private bucket (no delete policy)."},
+  edited_b:{ar:"معدّلة بعد الإرسال — بانتظار اطلاع المدير",en:"Edited after submit — awaiting manager review"},
+  rej_b:{ar:"مرفوض مع تعليق المدير",en:"Rejected with manager comment"},
+  ro_note:{ar:"عرض فقط",en:"Read only"},
+  wx_clear:{ar:"صافٍ",en:"Clear"},
+  wx_cloud:{ar:"غائم",en:"Cloudy"},
+  wx_rain:{ar:"ممطر",en:"Rain"},
+  wx_dust:{ar:"غبار",en:"Dust"},
+  wx_fog:{ar:"ضباب",en:"Fog"},
+  wx_wind:{ar:"رياح",en:"Windy"},
+  susp:{ar:"Suspension",en:"Suspension"},
+  tens:{ar:"Tension",en:"Tension"},
+  gantry:{ar:"Gantry",en:"Gantry"},
+  under:{ar:"Underbuilt",en:"Underbuilt"},
+  civil:{ar:"مهندس مدني",en:"Civil engineer"},
+  ee:{ar:"مهندس كهرباء",en:"Electrical engineer"},
+  pm:{ar:"مدير مشروع",en:"Project manager"},
+  admin:{ar:"أدمن",en:"Admin"},
+  active:{ar:"نشط",en:"Active"},
+  inactive:{ar:"موقوف",en:"Suspended"},
+  created:{ar:"تم إنشاء الحساب",en:"Account created"},
+  user_bad:{ar:"اسم مستخدم غير صالح (3–32: حروف صغيرة، أرقام، . _ -)",en:"Invalid username (3–32: lowercase, digits, . _ -)"},
+  confirm_del:{ar:"حذف هذا العنصر؟",en:"Delete this item?"},
+  confirm_ph:{ar:"حذف هذه الصورة من التقرير؟",en:"Remove this photo from the report?"},
+  saved_t:{ar:"تم حفظ البرج",en:"Tower saved"},
+  pw_reset:{ar:"أُعيد تعيين كلمة المرور (ستُفرض عند الدخول)",en:"Password reset (change will be required at login)"},
+  circ:{ar:"دائرة",en:"Circuit"},
+  acts:{ar:"أنشطة",en:"activities"},
+  shutter:{ar:"زر الغالق",en:"Shutter"},
+  cam_close:{ar:"إغلاق الكاميرا",en:"Close camera"},
+  none_today:{ar:"لا يوجد نشاط اليوم",en:"No activity today"}
+};
+function t(k){const x=I[k];return x?(S.lang==="ar"?x.ar:x.en):k;}
+function roleL(r){return t(r==="ee"?"ee":r==="civil"?"civil":r==="pm"?"pm":"admin");}
+
+const WX=["clear","cloud","rain","dust","fog","wind"];
+const TTYPES=["suspension","tension","gantry","underbuilt"];
+const TTKEY={suspension:"susp",tension:"tens",gantry:"gantry",underbuilt:"under"};
+
+function F(key,ar,en,type,opt){return Object.assign({key,label:{ar,en},type,required:false},opt||{});}
+
+const CATALOG=[
+  {k:"SPOT",ar:"تحديد موقع البرج",en:"Tower Spotting",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("loc","إحداثيات/وصف","Location","text",{required:true}),
+    F("offset","الإزاحة (م)","Offset (m)","number"),
+    F("ok","تم التأشير","Marked on ground","yesno",{required:true}),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"BORE",ar:"حفرة استكشافية",en:"Borehole",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("depth","العمق (م)","Depth (m)","number",{required:true}),
+    F("n","عدد الحفر","Boreholes","number"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"ERT",ar:"مقاومة التربة ERT",en:"ERT (soil resistivity)",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("spacing","المسافات المستخدمة","Probe spacing","text"),
+    F("r_ohm","قراءات (أوم)","Readings (ohm)","textarea"),
+    F("interp","تفسير القبول","Acceptance interpretation","readonly"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"ROAD",ar:"طريق الوصول",en:"Access Road",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("len","الطول (م)","Length (m)","number"),
+    F("done","مكتمل","Complete","yesno"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"PAD",ar:"وسادة الهيكل",en:"Structure Pad",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("area","المساحة (م²)","Area (m²)","number"),
+    F("done","مكتمل","Complete","yesno"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"EXC",ar:"الحفر",en:"Excavation",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("soil","نوع التربة","Soil type","select",{options:[{v:"sand",ar:"رملية",en:"Sand"},{v:"silt",ar:"طمي",en:"Silt"},{v:"rock",ar:"صخرية",en:"Rock"},{v:"mixed",ar:"مختلطة",en:"Mixed"}]}),
+    F("vol","الحجم (م³)","Volume (m³)","number"),
+    F("dewater","نزح مياه","Dewatering","yesno"),
+    F("pump","ملاحظة النزح","Dewatering note","textarea",{visibleWhen:{key:"dewater",eq:"yes"}}),
+    F("pits","أعماق الأرجل","Leg pit depths","table",{columns:[{key:"leg",ar:"الرجل",en:"Leg",type:"text"},{key:"depth",ar:"العمق م",en:"Depth m",type:"number"},{key:"w",ar:"العرض م",en:"Width m",type:"number"}],rows:[{leg:"A"},{leg:"B"},{leg:"C"},{leg:"D"}]}),
+    F("remarks","ملاحظات","Remarks","textarea",{required:true})
+  ]},
+  {k:"AUG",ar:"الثقب الحلزوني",en:"Augering",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("n","عدد الثقوب","Holes","number"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"STUB",ar:"الأوتاد والقالب",en:"Stubs and Template",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("set","تم الضبط","Set and checked","yesno",{required:true}),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"REBAR",ar:"حديد التسليح",en:"Rebar",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("wt","الوزن (طن)","Weight (t)","number"),
+    F("grade","الصنف","Grade","select",{options:[{v:"B500B",ar:"B500B",en:"B500B"},{v:"B500C",ar:"B500C",en:"B500C"},{v:"other",ar:"أخرى",en:"Other"}]}),
+    F("insp","فحص بصري مكتمل","Visual inspection done","yesno",{required:true}),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"GND",ar:"التأريض",en:"Grounding",roles:["civil","ee"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("n","عدد الأقطاب","Electrode count","number"),
+    F("size","مقطع الموصل","Conductor size","text"),
+    F("cont","فحص الاستمرارية","Continuity check","yesno",{required:true}),
+    F("meas","قياس (أوم)","Measured (ohm)","number"),
+    F("accept","نتيجة القبول","Acceptance result","readonly"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"PTEST",ar:"اختبار أساس نموذجي",en:"Prototype Foundation Test",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("load","أحمال مسجّلة","Recorded loads","textarea"),
+    F("factor","عامل الاختبار", "Test factor","readonly"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"FST",ar:"اختبار برج كامل المقياس (تقرير فقط)",en:"Full-scale Tower Test (report only)",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("ref","مرجع التقرير","Report reference","text",{required:true}),
+    F("verdict","النتيجة", "Result","readonly"),
+    F("note","ملاحظة","Note","note",{text:{ar:"هذا النشاط للتوثيق فقط. لا حسابات داخل التطبيق.",en:"Documentation only. No calculations in the app."}}),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"CONC",ar:"أعمال الخرسانة",en:"Concrete Work",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("vol","الحجم (م³)","Volume (m³)","number",{required:true}),
+    F("mix","الخلطة","Mix","select",{options:[{v:"C25",ar:"C25",en:"C25"},{v:"C30",ar:"C30",en:"C30"},{v:"C35",ar:"C35",en:"C35"}]}),
+    F("slump","الهبوط (مم) — إدخال فقط","Slump (mm) — input only","number"),
+    F("cubes","أُخذت مكعبات","Cubes taken","yesno"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"BKF",ar:"الردم",en:"Backfilling",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("layers","عدد الطبقات","Layers","number"),
+    F("done","مكتمل","Complete","yesno"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"CPC",ar:"طلاء حماية الخرسانة",en:"Concrete Protective Coating",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("area","المساحة (م²)","Area (m²)","number"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"SEG",ar:"العزل / الفصل",en:"Segregation",roles:["civil"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("obs","لوحظ؟","Observed?","yesno"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"ASM",ar:"تجميع البرج",en:"Tower Assembly",roles:["ee"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("members","عدد الأعضاء","Members count","number"),
+    F("done","مكتمل","Complete","yesno"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"ERECT",ar:"تركيب البرج",en:"Tower Erection",roles:["ee"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("method","أسلوب الرفع (توثيق)","Lift method (record)","select",{options:[{v:"crane",ar:"رافعة",en:"Crane"},{v:"gin",ar:"عمود رفع",en:"Gin pole"},{v:"other",ar:"أخرى",en:"Other"}]}),
+    F("bolts","فحص البراغي مكتمل","Bolt check complete","yesno",{required:true}),
+    F("eq","المعدات الحاضرة","Equipment present","chips",{options:[{v:"crane",ar:"رافعة",en:"Crane"},{v:"winch",ar:"ونش",en:"Winch"},{v:"tools",ar:"عدد يدوية",en:"Hand tools"}]}),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"INS",ar:"تعليق العوازل",en:"Insulators Hanging",roles:["ee"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("n","العدد","Count","number",{required:true}),
+    F("type","النوع","Type","text"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"STR",ar:"الشد / التمديد",en:"Stringing",roles:["ee"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("len","الطول (م)","Length (m)","number"),
+    F("drums","عدد البكرات","Drums used","number"),
+    F("ctype","نوع الموصل","Conductor type","select",{options:[{v:"ACSR",ar:"ACSR",en:"ACSR"},{v:"AAAC",ar:"AAAC",en:"AAAC"},{v:"other",ar:"أخرى",en:"Other"}]}),
+    F("done","مكتمل","Complete","yesno"),
+    F("remarks","ملاحظات","Remarks","textarea",{required:true})
+  ]},
+  {k:"SAG",ar:"الترخيم",en:"Sagging",roles:["ee"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("span","البحر (م)","Span (m)","number"),
+    F("obs","الترخيم المقاس (م)","Measured sag (m)","number"),
+    F("calc","الترخيم المحسوب","Calculated sag","readonly"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"CLIP",ar:"التثبيت بالمشابك",en:"Clipping",roles:["ee"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("n","عدد المشابك","Clamps","number"),
+    F("done","مكتمل","Complete","yesno"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"TEST",ar:"الاختبارات",en:"Testing",roles:["ee"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("kind","نوع الاختبار","Test type","text",{required:true}),
+    F("reading","القراءة المسجّلة","Recorded reading","text"),
+    F("pass","نتيجة القبول","Pass/fail","readonly"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"PRECOM",ar:"ما قبل التشغيل",en:"Pre-commissioning",roles:["ee"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("list","بنود مكتملة","Items completed","textarea"),
+    F("remarks","ملاحظات","Remarks","textarea")
+  ]},
+  {k:"ENRG",ar:"التغذية / التشغيل",en:"Energized",roles:["ee"],fields:[
+    F("date","التاريخ","Date","date",{required:true}),
+    F("time","وقت التوثيق","Recorded time","text"),
+    F("remarks","ملاحظات","Remarks","textarea",{required:true})
+  ]}
+];
+const CAT=Object.fromEntries(CATALOG.map(a=>[a.k,a]));
+
+const USERS0=[
+  {id:"u1",username:"tariq.ee",full_name:"Engr. Tariq",full_ar:"م. طارق",role:"ee",active:true,must_change_password:false},
+  {id:"u2",username:"civil.a",full_name:"Civil Engineer",full_ar:"مهندس مدني",role:"civil",active:true,must_change_password:false},
+  {id:"u3",username:"pm.demo",full_name:"Project Manager",full_ar:"مدير المشروع",role:"pm",active:true,must_change_password:false},
+  {id:"u4",username:"admin.demo",full_name:"Administrator",full_ar:"أدمن",full_ar2:"",role:"admin",active:true,must_change_password:false}
+];
+const TOWERS0=[
+  {id:"t1",tower_no:"T-013",tower_type:"suspension",foundation:"pad",section:"S1"},
+  {id:"t2",tower_no:"T-014",tower_type:"tension",foundation:"pile",section:"S1"},
+  {id:"t3",tower_no:"T-015",tower_type:"suspension",foundation:"pad",section:"S2"},
+  {id:"t4",tower_no:"T-016",tower_type:"gantry",foundation:"pad",section:"S2"},
+  {id:"t5",tower_no:"T-017",tower_type:"underbuilt",foundation:"",section:"S2"},
+  {id:"t6",tower_no:"T-018",tower_type:"suspension",foundation:"pad",section:"S3"}
+];
+
+function uuid(){
+  if(crypto.randomUUID)return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&0x3|0x8)).toString(16);});
+}
+function today(){const d=new Date();const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
+function isoDays(off){const d=new Date();d.setDate(d.getDate()+off);const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
+function now(){return new Date().toISOString();}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+function fmtDate(d){
+  if(!d)return "—";
+  const dt=new Date(d+"T12:00:00");
+  return dt.toLocaleDateString(S.lang==="ar"?"ar-GB":"en-GB",{day:"numeric",month:"short",year:"numeric"});
+}
+function uname(u){return S.lang==="ar"?(u.full_ar||u.full_name):u.full_name;}
+function shortName(u){const n=uname(u);return n.replace(/^Engr\.\s*/,"").replace(/^م\.\s*/,"");}
+
+function seedReports(){
+  const h=d=>({project:PROJECT,date:d,weather:"clear",wind:"3.5",temp:"33",circuit:"1",company_rep:"Demo Company Rep",engineer:"Engr. Tariq",file_no:"EE-2401",contractor:CONTRACTOR});
+  return [
+    {id:"r-sub-001",report_date:isoDays(-1),author:"tariq.ee",author_name:"Engr. Tariq",stage:"DR",status:"submitted",review_comment:"",reviewed_by:"",app_version:APP_VER,created_at:now(),updated_at:now(),uploaded:true,looked:true,
+      data:{header:h(isoDays(-1)),no_activity:false,no_activity_note:"",edited:null,towers:[
+        {no:"T-013",ttype:"suspension",body_ext:"0",leg_ext:"0",acts:[
+          {k:"ERECT",d:{date:isoDays(-1),method:"crane",bolts:"yes",eq:["crane","tools"],remarks:"Erection recorded for T-013."},photos:[]}
+        ]},
+        {no:"T-014",ttype:"tension",body_ext:"+3m",leg_ext:"0",acts:[
+          {k:"STR",d:{date:isoDays(-1),len:"1180",drums:"2",ctype:"ACSR",done:"no",remarks:"Section S1 pull documented."},photos:[]}
+        ]}
+      ]}
+    },
+    {id:"r-app-002",report_date:isoDays(-2),author:"tariq.ee",author_name:"Engr. Tariq",stage:"DR",status:"approved",review_comment:"",reviewed_by:"Project Manager",app_version:APP_VER,created_at:now(),updated_at:now(),uploaded:true,looked:true,
+      data:{header:Object.assign(h(isoDays(-2)),{weather:"cloud",wind:"5",temp:"29"}),no_activity:false,no_activity_note:"",edited:null,towers:[
+        {no:"T-015",ttype:"suspension",body_ext:"0",leg_ext:"+1.5m",acts:[
+          {k:"INS",d:{date:isoDays(-2),n:"24",type:"composite",remarks:"Insulators hanging logged."},photos:[]}
+        ]}
+      ]}
+    },
+    {id:"r-dft-003",report_date:today(),author:"tariq.ee",author_name:"Engr. Tariq",stage:"DR",status:"draft",review_comment:"",reviewed_by:"",app_version:APP_VER,created_at:now(),updated_at:now(),uploaded:true,looked:true,
+      data:{header:Object.assign(h(today()),{weather:"",wind:"",temp:"",engineer:"Engr. Tariq"}),no_activity:false,no_activity_note:"",edited:null,towers:[
+        {no:"T-016",ttype:"gantry",body_ext:"",leg_ext:"",acts:[
+          {k:"TEST",d:{date:"",kind:"",reading:"",remarks:""},photos:[]}
+        ]}
+      ]}
+    }
+  ];
+}
+
+const S={
+  lang:"ar",
+  view:"list",
+  filter:"all",
+  userId:"u1",
+  reports:[],
+  towers:[],
+  users:[],
+  form:null,
+  formId:null,
+  detailId:null,
+  towerQ:"",
+  userQ:"",
+  miss:[],
+  sheet:null,
+  cam:null,
+  stream:null,
+  online:navigator.onLine,
+  busy:false,
+  forcePw:false
+};
+function user(){return S.users.find(u=>u.id===S.userId)||S.users[0];}
+function isMgr(){const r=user().role;return r==="pm"||r==="admin";}
+function canAuthor(){const r=user().role;return r==="civil"||r==="ee";}
+
+function load(){
+  try{
+    const raw=localStorage.getItem(STORE);
+    if(raw){
+      const d=JSON.parse(raw);
+      S.reports=d.reports||seedReports();
+      S.towers=d.towers||TOWERS0.slice();
+      S.users=d.users||USERS0.map(u=>Object.assign({},u));
+      S.lang=d.lang||"ar";
+      return;
+    }
+  }catch(e){}
+  S.reports=seedReports();
+  S.towers=TOWERS0.map(t=>Object.assign({},t));
+  S.users=USERS0.map(u=>Object.assign({},u));
+}
+function persist(){
+  try{
+    localStorage.setItem(STORE,JSON.stringify({reports:S.reports,towers:S.towers,users:S.users,lang:S.lang}));
+  }catch(e){toast(S.lang==="ar"?"تعذر الحفظ المحلي (ربما الصور كبيرة)":"Local save failed (photos may be too large)");}
+}
+
+function actName(k){const a=CAT[k];if(!a)return k;return S.lang==="ar"?a.ar:a.en;}
+function flab(f){return S.lang==="ar"?f.label.ar:f.label.en;}
+function visibleField(f,d){if(!f.visibleWhen)return true;return String(d[f.visibleWhen.key]||"")===String(f.visibleWhen.eq);}
+
+function missingOf(rep){
+  const m=[];
+  const h=rep.data.header||{};
+  if(!h.date)m.push({el:"h-date",label:t("date")});
+  if(!h.project)m.push({el:"h-project",label:t("project")});
+  if(!h.engineer)m.push({el:"h-eng",label:t("eng")});
+  if(!h.weather)m.push({el:"h-weather",label:t("weather")});
+  if(rep.data.no_activity){
+    if(!(rep.data.no_activity_note||"").trim())m.push({el:"h-note",label:t("noact_n")});
+    return m;
+  }
+  if(!rep.data.towers.length)m.push({el:"towers",label:t("towers")});
+  rep.data.towers.forEach((tw,i)=>{
+    if(!tw.no)m.push({el:"t-"+i,label:t("tno")});
+    if(!tw.acts.length)m.push({el:"t-"+i,label:(tw.no||t("towers"))+" · "+t("add_act")});
+    tw.acts.forEach((ac,j)=>{
+      const sch=CAT[ac.k];if(!sch)return;
+      sch.fields.forEach(f=>{
+        if(!visibleField(f,ac.d||{}))return;
+        if(!f.required||f.type==="readonly"||f.type==="note")return;
+        const v=ac.d?ac.d[f.key]:"";
+        const empty=v==null||v===""||(Array.isArray(v)&&!v.length);
+        if(empty)m.push({el:"a-"+i+"-"+j+"-"+f.key,label:(tw.no||"")+" · "+actName(ac.k)+" · "+flab(f)});
+      });
+    });
+  });
+  return m;
+}
+function progressOf(rep){
+  let tot=0,done=0;
+  const mark=(ok)=>{tot++;if(ok)done++;};
+  const h=rep.data.header||{};
+  mark(!!h.date);mark(!!h.project);mark(!!h.engineer);mark(!!h.weather);
+  if(rep.data.no_activity){mark(!!(rep.data.no_activity_note||"").trim());return {tot,done};}
+  mark(rep.data.towers.length>0);
+  rep.data.towers.forEach(tw=>{
+    mark(!!tw.no);mark(tw.acts.length>0);
+    tw.acts.forEach(ac=>{
+      const sch=CAT[ac.k];if(!sch)return;
+      sch.fields.forEach(f=>{
+        if(!visibleField(f,ac.d||{})||!f.required||f.type==="readonly"||f.type==="note")return;
+        const v=ac.d?ac.d[f.key]:"";
+        mark(!(v==null||v===""||(Array.isArray(v)&&!v.length)));
+      });
+    });
+  });
+  return {tot,done};
+}
+
+const SVG={
+  reports:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h8.5L19 7v13.5H7z"/><path d="M15 3.5V7h4"/><path d="M9.5 12h5M9.5 16h3.5"/></svg>`,
+  towers:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 7h8M6 12h12M4 17h16"/><path d="M9 21h6"/></svg>`,
+  plus:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  admin:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3V21M4.8 6.5l1.7 1.3M17.5 16.2l1.7 1.3M3.5 12h2.2M18.3 12H21M4.8 17.5l1.7-1.3M17.5 7.8l1.7-1.3"/></svg>`,
+  me:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c1.4-3 3.8-4.5 7-4.5s5.6 1.5 7 4.5"/></svg>`,
+  cam:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>`,
+  trash:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M8 7l.8 12h6.4L16 7"/></svg>`,
+  print:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 8V4h10v4M7 16H5a2 2 0 0 1-2-2v-4h18v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v6H7z"/></svg>`,
+  search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>`,
+  back:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>`,
+  empty:`<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#8fa3bd" stroke-width="1.6" stroke-linecap="round"><path d="M7 3.5h8.5L19 7v13.5H7z"/><path d="M9.5 12h5M9.5 16h3"/></svg>`,
+  twm:`<svg viewBox="0 0 120 120" fill="none" stroke="#f0cd7c" stroke-width="2"><path d="M60 8v104M38 28h44M28 55h64M18 82h84M42 112h36M40 28 22 112M80 28l18 84M36 55l-10 27M84 55l10 27"/></svg>`
+};
+
+function iconBtn(act,label,inner,extra){
+  return `<button class="icon-btn focus-ring" type="button" data-act="${act}" ${extra||""} aria-label="${esc(label)}">${inner}</button>`;
+}
+
+function headerBar(sub){
+  const u=user();
+  const on=S.online;
+  return `<header class="hdr">
+    <span class="offline-dot ${on?"":"off"}" title="${on?"":t("offline")}"></span>
+    <div class="hdr-titles">
+      <div class="kicker">${esc(t("kicker"))}</div>
+      <div class="h-title">${esc(sub||t("app"))}</div>
+    </div>
+    <div class="chip-role">${esc(roleL(u.role))} · ${esc(shortName(u))}</div>
+    <button type="button" class="lang-btn focus-ring" data-act="lang" aria-label="Language">${S.lang==="ar"?"EN":"ع"}</button>
+  </header>`;
+}
+function demoPill(){return `<div class="demo-banner">${esc(t("demo"))}</div>`;}
+function navBar(){
+  const u=user();
+  const v=S.view;
+  const item=(id,key,ic,view)=>{
+    return `<button type="button" class="ni ${v===view?"on":""} focus-ring" data-act="nav" data-v="${view}" aria-label="${esc(t(key))}">${SVG[ic]}<span>${esc(t(key))}</span></button>`;
+  };
+  let mid="";
+  if(canAuthor()){
+    mid=`<div class="fab-wrap"><button type="button" class="fab focus-ring" data-act="new" aria-label="${esc(t("nav_new"))}">${SVG.plus}</button></div>`;
+  }
+  return `<nav class="nav" aria-label="main">
+    ${item("r","nav_reports","reports","list")}
+    ${item("t","nav_towers","towers","towers")}
+    ${mid}
+    ${u.role==="admin"?item("a","nav_admin","admin","admin"):""}
+    ${item("m","nav_me","me","account")}
+  </nav>`;
+}
+
+function counts(){
+  const c={approved:0,submitted:0,draft:0,rejected:0};
+  S.reports.forEach(r=>{if(c[r.status]!=null)c[r.status]++;});
+  return c;
+}
+function donut(c){
+  const parts=[["approved",c.approved,"#38c172"],["submitted",c.submitted,"#5aa2ff"],["draft",c.draft,"#8fa3bd"],["rejected",c.rejected,"#ff6b6b"]];
+  const total=parts.reduce((s,p)=>s+p[1],0);
+  const sw=12,r=47,cx=59,cy=59,circ=2*Math.PI*r;
+  const present=parts.filter(p=>p[1]);
+  const gap=total?circ*0.035:0;
+  let off=0,rings="";
+  if(!total){
+    rings=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="${sw}"/>`;
+  }else{
+    present.forEach(([,n,col])=>{
+      const len=(n/total)*(circ-gap*present.length);
+      rings+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${len} ${circ-len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`;
+      off+=len+gap;
+    });
+  }
+  return `<div class="donut-wrap" aria-hidden="true"><svg width="118" height="118" viewBox="0 0 118 118">${rings}</svg>
+    <div class="donut-c"><b class="latin">${total}</b><span>${esc(t("total"))}</span></div></div>`;
+}
+
+function filtered(){
+  const u=user();
+  return S.reports.filter(r=>{
+    if(S.filter==="mine"&&r.author!==u.username)return false;
+    if(S.filter==="drafts"&&r.status!=="draft")return false;
+    if(S.filter==="submitted"&&r.status!=="submitted")return false;
+    if(S.filter==="approved"&&r.status!=="approved")return false;
+    if(S.filter==="rejected"&&r.status!=="rejected")return false;
+    if(S.filter==="edited"&&!(r.data&&r.data.edited))return false;
+    return true;
+  }).slice().sort((a,b)=>String(b.report_date).localeCompare(String(a.report_date)));
+}
+
+function reportCard(r){
+  const tw=(r.data.towers||[]).map(x=>x.no).filter(Boolean).join(" · ")||"—";
+  const nAct=(r.data.towers||[]).reduce((s,x)=>s+x.acts.length,0);
+  const miss=r.status==="draft"?missingOf(r):[];
+  const st=t(r.status==="draft"?"draft":r.status);
+  return `<button type="button" class="card rcard press focus-ring" data-act="open" data-id="${esc(r.id)}">
+    <span class="rail ${esc(r.status)}"></span>
+    <div class="rcard-top"><h3>${esc(r.data.header.project||PROJECT)}</h3></div>
+    <div class="meta">
+      <span class="latin">${esc(fmtDate(r.report_date||r.data.header.date))}</span>
+      · <span class="latin">${esc(tw)}</span>
+      · ${nAct} ${esc(t("acts"))}
+      ${r.data.no_activity?(" · "+t("none_today")):""}
+    </div>
+    <div class="badges">
+      <span class="badge ${esc(r.status)}">${esc(st)}</span>
+      ${miss.length?`<span class="badge miss">${esc(t("missing"))}: ${miss.length}</span>`:""}
+      ${r.data.edited?`<span class="badge warn">${esc(t("editedf"))}</span>`:""}
+      ${r.uploaded?"":`<span class="badge off">${esc(t("nup"))}</span>`}
+    </div>
+  </button>`;
+}
+
+function viewList(){
+  const c=counts();
+  const list=filtered();
+  const editedPending=isMgr()&&S.reports.some(r=>r.data.edited&&!r.looked);
+  const chips=[["all","all"],["mine","mine"],["drafts","drafts"],["submitted","submitted"],["approved","approved"],["rejected","rejected"],["edited","editedf"]];
+  return `${demoPill()}
+    ${S.online?"":`<div class="offline-banner">${esc(t("offline"))}</div>`}
+    <section class="card summary">
+      <div class="wm">${SVG.twm}</div>
+      ${donut(c)}
+      <div class="legend">
+        <div class="leg"><i style="background:#38c172"></i>${esc(t("approved"))}<b class="latin">${c.approved}</b></div>
+        <div class="leg"><i style="background:#5aa2ff"></i>${esc(t("submitted"))}<b class="latin">${c.submitted}</b></div>
+        <div class="leg"><i style="background:#8fa3bd"></i>${esc(t("draft"))}<b class="latin">${c.draft}</b></div>
+        <div class="leg"><i style="background:#ff6b6b"></i>${esc(t("rejected"))}<b class="latin">${c.rejected}</b></div>
+      </div>
+      <div class="goldline"><span></span></div>
+    </section>
+    <div class="filters" role="tablist">
+      ${chips.map(([id,k])=>`<button type="button" class="fchip ${S.filter===id?"on":""} focus-ring" data-act="filter" data-f="${id}">${esc(t(k))}</button>`).join("")}
+    </div>
+    ${editedPending?`<div class="mgr-banner">${esc(t("edited_b"))}</div>`:""}
+    ${list.length?list.map(reportCard).join(""):`<div class="card empty">${SVG.empty}<h3>${esc(t("empty"))}</h3></div>`}`;
+}
+
+function optWX(v){
+  return `<option value="">—</option>`+WX.map(w=>`<option value="${w}" ${v===w?"selected":""}>${esc(t("wx_"+w))}</option>`).join("");
+}
+function optTT(v){
+  return `<option value="">—</option>`+TTYPES.map(tp=>`<option value="${tp}" ${v===tp?"selected":""}>${esc(t(TTKEY[tp]))}</option>`).join("");
+}
+
+function yn(path,val){
+  return `<div class="yn" data-path="${esc(path)}">
+    <button type="button" class="${val==="yes"?"on":""}" data-act="yn" data-path="${esc(path)}" data-v="yes">${esc(t("yes"))}</button>
+    <button type="button" class="${val==="no"?"on":""}" data-act="yn" data-path="${esc(path)}" data-v="no">${esc(t("no"))}</button>
+  </div>`;
+}
+
+function fieldHTML(f,val,path,id){
+  if(f.type==="readonly"){
+    return `<label class="label">${esc(flab(f))}</label><div class="ro">${esc(t("eng_pending"))}</div>`;
+  }
+  if(f.type==="note"){
+    const tx=f.text?(S.lang==="ar"?f.text.ar:f.text.en):"";
+    return `<div class="note-fixed">${esc(tx)}</div>`;
+  }
+  const req=f.required?`<span class="req" aria-hidden="true">*</span>`:"";
+  const inv=S.miss.some(x=>x.el===id);
+  let ctrl="";
+  if(f.type==="textarea"){
+    ctrl=`<textarea class="focus-ring" id="${id}" data-path="${esc(path)}" rows="3">${esc(val||"")}</textarea>`;
+  }else if(f.type==="select"){
+    ctrl=`<select class="focus-ring" id="${id}" data-path="${esc(path)}"><option value="">—</option>${(f.options||[]).map(o=>`<option value="${esc(o.v)}" ${val===o.v?"selected":""}>${esc(S.lang==="ar"?o.ar:o.en)}</option>`).join("")}</select>`;
+  }else if(f.type==="yesno"){
+    ctrl=yn(path,val||"");
+  }else if(f.type==="chips"){
+    const set=Array.isArray(val)?val:[];
+    ctrl=`<div class="chips">${(f.options||[]).map(o=>`<button type="button" class="${set.includes(o.v)?"on":""}" data-act="chip" data-path="${esc(path)}" data-v="${esc(o.v)}">${esc(S.lang==="ar"?o.ar:o.en)}</button>`).join("")}</div>`;
+  }else if(f.type==="table"){
+    const rows=Array.isArray(val)&&val.length?val:f.rows.map(r=>Object.assign({},r));
+    ctrl=`<table class="tbl"><thead><tr>${f.columns.map(c=>`<th>${esc(S.lang==="ar"?c.ar:c.en)}</th>`).join("")}</tr></thead><tbody>
+      ${rows.map((row,ri)=>`<tr>${f.columns.map(c=>`<td><input class="in focus-ring latin" data-path="${esc(path)}.${ri}.${c.key}" value="${esc(row[c.key]||"")}" ${c.type==="number"?"inputmode=\"decimal\"":""}></td>`).join("")}</tr>`).join("")}
+    </tbody></table>`;
+  }else{
+    const typ=f.type==="number"?"text":f.type;
+    ctrl=`<input class="focus-ring ${f.type==="number"||f.type==="date"?"latin":""}" id="${id}" data-path="${esc(path)}" type="${typ==="date"?"date":"text"}" ${f.type==="number"?"inputmode=\"decimal\"":""} value="${esc(val||"")}">`;
+  }
+  return `<div class="field ${inv?"invalid":""}" data-fid="${id}"><label class="label" for="${id}">${esc(flab(f))}${req}</label>${ctrl}<div class="err">${esc(t("missing"))}</div></div>`;
+}
+
+function photoStrip(ti,ai,photos){
+  const n=(photos||[]).length;
+  return `<div class="label">${esc(t("photos"))} <span class="latin">(${n}/10)</span></div>
+    <div class="photos">
+      ${(photos||[]).map((p,pi)=>`<div class="ph-wrap">
+        <img class="ph" alt="" src="${p.dataUrl}">
+        <button type="button" class="ph-x" data-act="del-ph" data-i="${ti}" data-j="${ai}" data-p="${pi}" aria-label="${esc(t("del"))}">×</button>
+        <div class="ph-meta">${p.noLocation?esc(t("loc_no")):esc((p.lat||"").toString().slice(0,8))}</div>
+      </div>`).join("")}
+      ${n<10?`<button type="button" class="ph-add focus-ring" data-act="cam" data-i="${ti}" data-j="${ai}" aria-label="${esc(t("photos"))}">${SVG.cam}</button>`:""}
+    </div>`;
+}
+
+function viewForm(){
+  const r=S.form;if(!r)return "";
+  const h=r.data.header;
+  const pg=progressOf(r);
+  const pct=pg.tot?Math.round(100*pg.done/pg.tot):0;
+  const circ=2*Math.PI*14;
+  const dash=circ-circ*pct/100;
+  const ro=r.status==="approved"||(r.author!==user().username);
+  const canSend=r.status==="draft"||r.status==="rejected"||!S.reports.some(x=>x.id===r.id);
+  const miss=S.miss;
+  let towersHTML="";
+  if(!r.data.no_activity){
+    towersHTML=`<div class="sec-title" id="towers">${esc(t("towers"))}</div>
+      ${r.data.towers.map((tw,i)=>{
+        return `<div class="tcard" id="t-${i}">
+          <div class="tcard-h"><h3 class="latin">${esc(tw.no||("—"))}</h3>
+            ${ro?"":iconBtn("del-tw",t("del"),SVG.trash,`data-i="${i}" class="icon-btn danger focus-ring"`)}
+          </div>
+          <div class="field"><label class="label">${esc(t("tno"))}<span class="req">*</span></label>
+            <button type="button" class="in focus-ring latin" data-act="pick-tw" data-i="${i}" ${ro?"disabled":""} style="text-align:start">${esc(tw.no||t("pick_t"))}</button>
+          </div>
+          <div class="row2">
+            <div class="field"><label class="label">${esc(t("ttype"))}</label>
+              <select class="focus-ring" data-path="towers.${i}.ttype" ${ro?"disabled":""}>${optTT(tw.ttype)}</select>
+            </div>
+            <div class="field"><label class="label">${esc(t("body_ext"))}</label>
+              <input class="focus-ring latin" data-path="towers.${i}.body_ext" value="${esc(tw.body_ext||"")}" ${ro?"disabled":""}>
+            </div>
+          </div>
+          <div class="field"><label class="label">${esc(t("leg_ext"))}</label>
+            <input class="focus-ring latin" data-path="towers.${i}.leg_ext" value="${esc(tw.leg_ext||"")}" ${ro?"disabled":""}>
+          </div>
+          ${tw.acts.map((ac,j)=>{
+            const sch=CAT[ac.k]||{fields:[],ar:ac.k,en:ac.k};
+            return `<div class="act" id="a-${i}-${j}">
+              <div class="act-h"><h4>${esc(actName(ac.k))}</h4>
+                ${ro?"":iconBtn("del-act",t("del"),SVG.trash,`data-i="${i}" data-j="${j}" class="icon-btn danger focus-ring"`)}
+              </div>
+              ${sch.fields.map(f=>{
+                if(!visibleField(f,ac.d||{}))return "";
+                const path=`towers.${i}.acts.${j}.d.${f.key}`;
+                return fieldHTML(f,(ac.d||{})[f.key],path,`a-${i}-${j}-${f.key}`);
+              }).join("")}
+              ${photoStrip(i,j,ac.photos||[])}
+            </div>`;
+          }).join("")}
+          ${ro?"":`<div style="margin-top:10px"><button type="button" class="btn btn-g" data-act="pick-act" data-i="${i}">${esc(t("add_act"))}</button></div>`}
+        </div>`;
+      }).join("")}
+      ${ro?"":`<button type="button" class="btn btn-g" style="margin-top:12px" data-act="add-tw">${esc(t("add_tower"))}</button>`}`;
+  }
+  return `${demoPill()}
+    <div class="prog" aria-label="${esc(t("reqf"))} ${pg.done}/${pg.tot}">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <circle cx="17" cy="17" r="14" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/>
+        <circle cx="17" cy="17" r="14" fill="none" stroke="#d4a64a" stroke-width="3" stroke-linecap="round"
+          stroke-dasharray="${circ}" stroke-dashoffset="${dash}" transform="rotate(-90 17 17)"/>
+      </svg>
+      <div><b>${esc(t("reqf"))} <span class="latin">${pg.done}/${pg.tot}</span></b><div><span>${esc(pct+"%")}</span></div></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">${esc(t("hdr"))}</div>
+      <div class="field" id="h-project"><label class="label">${esc(t("project"))}<span class="req">*</span></label>
+        <input class="focus-ring" data-path="header.project" value="${esc(h.project||"")}" ${ro?"disabled":""}></div>
+      <div class="row2">
+        <div class="field ${miss.some(x=>x.el==="h-date")?"invalid":""}" id="h-date"><label class="label">${esc(t("date"))}<span class="req">*</span></label>
+          <input class="focus-ring latin" type="date" data-path="header.date" value="${esc(h.date||"")}" ${ro?"disabled":""}><div class="err">${esc(t("missing"))}</div></div>
+        <div class="field ${miss.some(x=>x.el==="h-weather")?"invalid":""}" id="h-weather"><label class="label">${esc(t("weather"))}<span class="req">*</span></label>
+          <select class="focus-ring" data-path="header.weather" ${ro?"disabled":""}>${optWX(h.weather)}</select><div class="err">${esc(t("missing"))}</div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label class="label">${esc(t("wind"))}</label>
+          <input class="focus-ring latin" inputmode="decimal" data-path="header.wind" value="${esc(h.wind||"")}" ${ro?"disabled":""}></div>
+        <div class="field"><label class="label">${esc(t("temp"))}</label>
+          <input class="focus-ring latin" inputmode="decimal" data-path="header.temp" value="${esc(h.temp||"")}" ${ro?"disabled":""}></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label class="label">${esc(t("circuit"))}</label>
+          <select class="focus-ring" data-path="header.circuit" ${ro?"disabled":""}>
+            ${[1,2,3,4].map(n=>`<option value="${n}" ${String(h.circuit)===String(n)?"selected":""}>${esc(t("circ"))} ${n}</option>`).join("")}
+          </select></div>
+        <div class="field"><label class="label">${esc(t("crep"))}</label>
+          <input class="focus-ring" data-path="header.company_rep" value="${esc(h.company_rep||"")}" ${ro?"disabled":""}></div>
+      </div>
+      <div class="field ${miss.some(x=>x.el==="h-eng")?"invalid":""}" id="h-eng"><label class="label">${esc(t("eng"))}<span class="req">*</span></label>
+        <input class="focus-ring" data-path="header.engineer" value="${esc(h.engineer||"")}" ${ro?"disabled":""}><div class="err">${esc(t("missing"))}</div></div>
+      <div class="row2">
+        <div class="field"><label class="label">${esc(t("fileno"))}</label>
+          <input class="focus-ring latin" data-path="header.file_no" value="${esc(h.file_no||"")}" ${ro?"disabled":""}></div>
+        <div class="field"><label class="label">${esc(t("contractor"))}</label>
+          <input class="focus-ring" data-path="header.contractor" value="${esc(h.contractor||"")}" ${ro?"disabled":""}></div>
+      </div>
+      <div class="toggle" style="margin-top:12px">
+        <span style="font-weight:750">${esc(t("noact"))}</span>
+        <button type="button" class="sw ${r.data.no_activity?"on":""}" data-act="noact" ${ro?"disabled":""} role="switch" aria-checked="${r.data.no_activity}"><i></i></button>
+      </div>
+      ${r.data.no_activity?`<div class="field ${miss.some(x=>x.el==="h-note")?"invalid":""}" id="h-note"><label class="label">${esc(t("noact_n"))}<span class="req">*</span></label>
+        <textarea class="focus-ring" data-path="no_activity_note">${esc(r.data.no_activity_note||"")}</textarea><div class="err">${esc(t("missing"))}</div></div>`:""}
+    </div>
+    ${towersHTML}
+    <div class="miss-box ${miss.length?"show":""}"><h4>${esc(t("miss_h"))} ${miss.length}</h4><ul>${miss.map(x=>`<li>${esc(x.label)}</li>`).join("")}</ul></div>
+    ${ro?"":`<div class="actions">
+      ${canSend||r.status==="draft"?`<button type="button" class="btn btn-g" data-act="save-draft">${esc(t("save_d"))}</button>`:""}
+      ${r.status==="submitted"?`<button type="button" class="btn btn-p" data-act="save-edit">${esc(t("save_c"))}</button>`:`<button type="button" class="btn btn-p" data-act="submit">${esc(t("save_s"))}</button>`}
+    </div>`}`;
+}
+
+function kvRow(k,v){return `<tr><td>${esc(k)}</td><td>${v||"—"}</td></tr>`;}
+
+function viewDetail(){
+  const r=S.reports.find(x=>x.id===S.detailId);if(!r)return `<div class="card empty">${esc(t("empty"))}</div>`;
+  if(isMgr()&&r.data.edited){r.looked=true;persist();}
+  const h=r.data.header;
+  const u=user();
+  const mine=r.author===u.username;
+  const canEdit=mine&&r.status!=="approved"&&canAuthor();
+  const wx=h.weather?t("wx_"+h.weather):"—";
+  let acts="";
+  (r.data.towers||[]).forEach((tw,i)=>{
+    acts+=`<div class="tcard"><h3 class="latin" style="margin-bottom:8px">${esc(tw.no)}</h3>
+      <div class="meta">${esc(t("ttype"))}: ${esc(tw.ttype?t(TTKEY[tw.ttype]||tw.ttype):"—")} · ${esc(t("body_ext"))}: ${esc(tw.body_ext||"—")} · ${esc(t("leg_ext"))}: ${esc(tw.leg_ext||"—")}</div>
+      ${tw.acts.map((ac,j)=>{
+        const sch=CAT[ac.k];
+        const rows=(sch?sch.fields:[]).filter(f=>visibleField(f,ac.d||{})).map(f=>{
+          let val=ac.d?ac.d[f.key]:"";
+          if(f.type==="readonly")val=t("eng_pending");
+          else if(f.type==="yesno")val=val==="yes"?t("yes"):val==="no"?t("no"):"—";
+          else if(f.type==="chips")val=(Array.isArray(val)?val.join(", "):val)||"—";
+          else if(f.type==="table")val=(Array.isArray(val)?val.map(row=>Object.values(row).join(" / ")).join(" · "):"")||"—";
+          else if(f.type==="select"){
+            const o=(f.options||[]).find(x=>x.v===val);val=o?(S.lang==="ar"?o.ar:o.en):(val||"—");
+          }
+          if(f.type==="note")return "";
+          return kvRow(flab(f),esc(String(val==null||val===""?"—":val)));
+        }).join("");
+        const ph=(ac.photos||[]).map(p=>`<div class="ph-wrap"><img class="ph" alt="" src="${p.dataUrl}"><div class="ph-meta">${p.noLocation?esc(t("loc_no")):esc((p.lat||"")+"")}</div></div>`).join("");
+        return `<div class="expand" data-exp="1">
+          <button type="button" data-act="exp">${esc(actName(ac.k))}</button>
+          <div class="body"><table class="kv">${rows}</table>
+            ${ph?`<div class="photos" style="margin-top:8px">${ph}</div>`:""}
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  });
+  return `${demoPill()}
+    <div class="card">
+      <div class="sec-title">${esc(t("detail"))}</div>
+      <div class="badges" style="padding:0;margin-bottom:10px">
+        <span class="badge ${esc(r.status)}">${esc(t(r.status==="draft"?"draft":r.status))}</span>
+        ${r.uploaded?"":`<span class="badge off">${esc(t("nup"))}</span>`}
+        ${r.data.edited?`<span class="badge warn">${esc(t("editedf"))}</span>`:""}
+      </div>
+      ${r.status==="rejected"&&r.review_comment?`<div class="rej-box"><b>${esc(t("rej_b"))}</b><p style="margin-top:6px">${esc(r.review_comment)}</p></div>`:""}
+      ${r.data.edited?`<div class="edit-box">${esc(t("edited_b"))}</div>`:""}
+      ${r.data.no_activity?`<p class="hkv"><b>${esc(t("none_today"))}</b><br>${esc(r.data.no_activity_note||"")}</p>`:""}
+      <table class="kv">
+        ${kvRow(t("project"),esc(h.project))}
+        ${kvRow(t("date"),`<span class="latin">${esc(fmtDate(h.date))}</span>`)}
+        ${kvRow(t("weather"),esc(wx))}
+        ${kvRow(t("wind"),esc(h.wind||"—"))}
+        ${kvRow(t("temp"),esc(h.temp||"—"))}
+        ${kvRow(t("circuit"),esc((t("circ")+" "+(h.circuit||""))))}
+        ${kvRow(t("eng"),esc(h.engineer))}
+        ${kvRow(t("fileno"),esc(h.file_no||"—"))}
+        ${kvRow(t("crep"),esc(h.company_rep||"—"))}
+        ${kvRow(t("contractor"),esc(h.contractor))}
+        ${kvRow(t("ver"),esc(r.app_version))}
+      </table>
+    </div>
+    ${acts}
+    ${isMgr()&&(r.status==="submitted"||r.status==="rejected")?`<div class="card comment">
+      <label class="label">${esc(t("comment"))}</label>
+      <textarea class="in focus-ring" id="mgr-c" placeholder="${esc(t("comment_ph"))}">${esc(r.review_comment||"")}</textarea>
+      <div class="actions">
+        <button type="button" class="btn btn-p" data-act="approve">${esc(t("approve"))}</button>
+        <button type="button" class="btn btn-d" data-act="reject">${esc(t("reject"))}</button>
+      </div>
+    </div>`:""}
+    <div class="actions">
+      ${canEdit?`<button type="button" class="btn btn-p" data-act="edit-r" data-id="${esc(r.id)}">${esc(t("edit"))}</button>`:""}
+      <button type="button" class="btn btn-g" data-act="print">${SVG.print} ${esc(t("print"))}</button>
+    </div>`;
+}
+
+function viewTowers(){
+  const q=(S.towerQ||"").toLowerCase();
+  const list=S.towers.filter(tw=>!q||tw.tower_no.toLowerCase().includes(q)||tw.tower_type.includes(q));
+  const adm=user().role==="admin";
+  return `${demoPill()}
+    <div class="field search"><input class="in focus-ring latin" data-act="tq" placeholder="${esc(t("search"))}" value="${esc(S.towerQ||"")}"></div>
+    ${list.length?`<div class="ulist">${list.map(tw=>`<div class="uitem">
+      <div style="flex:1"><h4 class="latin">${esc(tw.tower_no)}</h4>
+        <p>${esc(t(TTKEY[tw.tower_type]||tw.tower_type))} · ${esc(tw.section||"—")} · ${esc(tw.foundation||"—")}</p></div>
+      ${adm?`<button type="button" class="fchip" data-act="edit-t" data-id="${esc(tw.id)}">${esc(t("edit"))}</button>`:""}
+    </div>`).join("")}</div>`:`<div class="card empty"><h3>${esc(t("empty_t"))}</h3></div>`}
+    ${adm?`<div class="actions"><button type="button" class="btn btn-p" data-act="new-t">${esc(t("add_t"))}</button></div>`:""}`;
+}
+
+function viewAdmin(){
+  if(user().role!=="admin")return `<div class="card empty">${esc(t("ro_note"))}</div>`;
+  return `${demoPill()}
+    <div class="sec-title">${esc(t("accounts"))}</div>
+    <p class="note-fixed" style="margin-bottom:12px">${esc(t("bucket_note"))}</p>
+    <div class="ulist">${S.users.map(u=>`<div class="uitem">
+      <div style="flex:1"><h4>${esc(S.lang==="ar"?(u.full_ar||u.full_name):u.full_name)}</h4>
+        <p class="latin">${esc(u.username)} · ${esc(roleL(u.role))}</p></div>
+      <span class="tag">${esc(u.active?t("active"):t("inactive"))}</span>
+      <div class="mini">
+        <button type="button" data-act="reset-pw" data-id="${esc(u.id)}">${esc(t("reset"))}</button>
+        <button type="button" data-act="tog-u" data-id="${esc(u.id)}">${esc(u.active?t("sus"):t("actv"))}</button>
+      </div>
+    </div>`).join("")}</div>
+    <div class="card" style="margin-top:14px">
+      <div class="sec-title">${esc(t("create_u"))}</div>
+      <div class="field"><label class="label">${esc(t("user"))}</label><input class="in focus-ring latin" id="nu-user" maxlength="32"></div>
+      <div class="field"><label class="label">${esc(t("fname"))}</label><input class="in focus-ring" id="nu-name"></div>
+      <div class="field"><label class="label">${esc(t("role"))}</label>
+        <select class="in focus-ring" id="nu-role">
+          <option value="civil">${esc(t("civil"))}</option>
+          <option value="ee">${esc(t("ee"))}</option>
+          <option value="pm">${esc(t("pm"))}</option>
+          <option value="admin">${esc(t("admin"))}</option>
+        </select></div>
+      <div class="field"><label class="label">${esc(t("tmp"))}</label>
+        <div style="display:flex;gap:8px">
+          <input class="in focus-ring latin" id="nu-pw" style="flex:1">
+          <button type="button" class="btn btn-g" style="width:auto;padding:0 16px" data-act="gen-pw">${esc(t("gen"))}</button>
+        </div></div>
+      <button type="button" class="btn btn-p" style="margin-top:12px" data-act="create-u">${esc(t("create"))}</button>
+    </div>`;
+}
+
+function viewAccount(){
+  const u=user();
+  const wait=S.reports.filter(r=>!r.uploaded).length;
+  return `${demoPill()}
+    <div class="card hkv">
+      <div><b>${esc(S.lang==="ar"?(u.full_ar||u.full_name):u.full_name)}</b></div>
+      <div>${esc(t("role"))}: ${esc(roleL(u.role))}</div>
+      <div class="latin">${esc(u.username)}</div>
+      <div>${esc(t("ver"))}: <span class="latin">${esc(APP_VER)}</span></div>
+      <div style="margin-top:8px">${wait} ${esc(t("waiting"))}</div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-p" data-act="sync">${esc(t("sync"))}</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="sec-title">${esc(t("chg_pw"))}</div>
+      <div class="field"><label class="label">${esc(t("pw"))}</label><input class="in focus-ring" id="pw1" type="password" minlength="8"></div>
+      <div class="field"><label class="label">${esc(t("pw2"))}</label><input class="in focus-ring" id="pw2" type="password" minlength="8"></div>
+      <button type="button" class="btn btn-g" style="margin-top:10px" data-act="chg-pw">${esc(t("save"))}</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <label class="label">${esc(t("demo_role"))}</label>
+      <select class="in focus-ring" id="demo-role" data-act="role">
+        ${S.users.map(x=>`<option value="${esc(x.id)}" ${x.id===u.id?"selected":""}>${esc((S.lang==="ar"?(x.full_ar||x.full_name):x.full_name)+" · "+roleL(x.role))}</option>`).join("")}
+      </select>
+    </div>
+    <div class="actions"><button type="button" class="btn btn-d" data-act="out">${esc(t("signout"))}</button></div>`;
+}
+
+function viewForce(){
+  return `<div class="page"><div class="card">
+    <div class="sec-title">${esc(t("chg_pw"))}</div>
+    <div class="field"><label class="label">${esc(t("pw"))}</label><input class="in" id="fp1" type="password"></div>
+    <div class="field"><label class="label">${esc(t("pw2"))}</label><input class="in" id="fp2" type="password"></div>
+    <button type="button" class="btn btn-p" style="margin-top:12px" data-act="force-pw">${esc(t("save"))}</button>
+  </div></div>`;
+}
+
+function render(){
+  document.documentElement.lang=S.lang==="ar"?"ar":"en";
+  document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
+  const app=document.getElementById("app");
+  if(S.forcePw){app.innerHTML=headerBar()+viewForce();return;}
+  let body="";
+  let title=t("app");
+  if(S.view==="list")body=viewList();
+  else if(S.view==="form"){body=viewForm();title=t("nav_new");}
+  else if(S.view==="detail"){body=viewDetail();title=t("detail");}
+  else if(S.view==="towers"){body=viewTowers();title=t("nav_towers");}
+  else if(S.view==="admin"){body=viewAdmin();title=t("nav_admin");}
+  else body=viewAccount(),title=t("nav_me");
+  app.innerHTML=headerBar(title)+`<main class="page">${body}</main>`+navBar();
+  renderSheet();
+}
+
+function setPath(obj,path,val){
+  const parts=path.split(".");
+  let cur=obj;
+  for(let i=0;i<parts.length-1;i++){
+    const p=parts[i];
+    if(cur[p]==null)cur[p]=/^\d+$/.test(parts[i+1])?[]:{};
+    cur=cur[p];
+  }
+  cur[parts[parts.length-1]]=val;
+}
+function getPath(obj,path){
+  return path.split(".").reduce((o,p)=>o==null?o:o[p],obj);
+}
+
+function blankAct(k){
+  const sch=CAT[k];
+  const d={};
+  (sch?sch.fields:[]).forEach(f=>{
+    if(f.type==="table")d[f.key]=(f.rows||[]).map(r=>Object.assign({},r));
+    else if(f.type==="chips")d[f.key]=[];
+    else d[f.key]="";
+  });
+  return {k,d,photos:[]};
+}
+function newReport(){
+  const u=user();
+  return {
+    id:uuid(),report_date:today(),author:u.username,author_name:u.full_name,stage:"DR",status:"draft",
+    review_comment:"",reviewed_by:"",app_version:APP_VER,created_at:now(),updated_at:now(),uploaded:navigator.onLine,looked:true,
+    data:{header:{project:PROJECT,date:today(),weather:"",wind:"",temp:"",circuit:"1",company_rep:"",engineer:u.full_name,file_no:"",contractor:CONTRACTOR},
+      no_activity:false,no_activity_note:"",towers:[],edited:null}
+  };
+}
+function upsertForm(status,flagEdited){
+  const r=JSON.parse(JSON.stringify(S.form));
+  r.updated_at=now();
+  r.report_date=r.data.header.date||r.report_date;
+  r.app_version=APP_VER;
+  if(status)r.status=status;
+  if(flagEdited){r.data.edited={last_at:now(),by:user().username};r.looked=false;}
+  r.uploaded=navigator.onLine;
+  const i=S.reports.findIndex(x=>x.id===r.id);
+  if(i>=0)S.reports[i]=r;else S.reports.unshift(r);
+  persist();
+  return r;
+}
+
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg;el.classList.add("show");
+  clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("show"),2600);
+}
+
+function activitiesForRole(){
+  const r=user().role;
+  if(r==="civil"||r==="ee")return CATALOG.filter(a=>a.roles.includes(r));
+  return CATALOG;
+}
+
+function renderSheet(){
+  const o=document.getElementById("overlay");
+  if(!S.sheet){o.innerHTML="";return;}
+  const sh=S.sheet;
+  let inner="";
+  if(sh.type==="act"){
+    const q=(sh.q||"").trim().toLowerCase();
+    const list=activitiesForRole().filter(a=>{
+      if(!q)return true;
+      return a.k.toLowerCase().includes(q)||a.ar.includes(q)||a.en.toLowerCase().includes(q);
+    });
+    inner=`<div class="handle"></div><h3 class="sec-title">${esc(t("pick_a"))}</h3>
+      <input class="in search focus-ring" data-act="sq" placeholder="${esc(t("search"))}" value="${esc(sh.q||"")}">
+      ${list.map(a=>`<button type="button" class="pick" data-act="choose-act" data-k="${a.k}" data-i="${sh.i}">
+        <b>${esc(S.lang==="ar"?a.ar:a.en)}</b><span class="latin">${a.k}</span></button>`).join("")}`;
+  }else if(sh.type==="tw"){
+    const q=(sh.q||"").toLowerCase();
+    inner=`<div class="handle"></div><h3 class="sec-title">${esc(t("pick_t"))}</h3>
+      <input class="in search focus-ring latin" data-act="sq" placeholder="${esc(t("search"))}" value="${esc(sh.q||"")}">
+      ${S.towers.filter(tw=>!q||tw.tower_no.toLowerCase().includes(q)).map(tw=>`<button type="button" class="pick" data-act="choose-tw" data-no="${esc(tw.tower_no)}" data-tt="${esc(tw.tower_type)}" data-i="${sh.i}">
+        <b class="latin">${esc(tw.tower_no)}</b><span>${esc(t(TTKEY[tw.tower_type]||tw.tower_type))} · ${esc(tw.section||"")}</span></button>`).join("")}`;
+  }else if(sh.type==="tower-edit"){
+    const tw=sh.tw;
+    inner=`<div class="handle"></div><h3 class="sec-title">${esc(t("add_t"))}</h3>
+      <div class="field"><label class="label">${esc(t("tno"))}</label><input class="in latin" id="et-no" value="${esc(tw.tower_no||"")}"></div>
+      <div class="field"><label class="label">${esc(t("ttype"))}</label><select class="in" id="et-ty">${optTT(tw.tower_type)}</select></div>
+      <div class="field"><label class="label">${esc(t("fnd"))}</label><input class="in" id="et-fn" value="${esc(tw.foundation||"")}"></div>
+      <div class="field"><label class="label">${esc(t("sec"))}</label><input class="in latin" id="et-se" value="${esc(tw.section||"")}"></div>
+      <button type="button" class="btn btn-p" style="margin-top:10px" data-act="save-t">${esc(t("save"))}</button>`;
+  }else if(sh.type==="confirm"){
+    inner=`<div class="handle"></div><p style="padding:8px 4px 16px;font-weight:700">${esc(sh.msg)}</p>
+      <div class="actions"><button type="button" class="btn btn-d" data-act="confirm-ok">${esc(t("del"))}</button>
+      <button type="button" class="btn btn-g" data-act="sheet-x">${esc(t("close"))}</button></div>`;
+  }
+  o.innerHTML=`<div class="sheet-back" data-act="sheet-x"><div class="sheet" data-stop="1">${inner}</div></div>`;
+}
+
+function openCam(i,j){
+  const act=S.form.data.towers[i].acts[j];
+  if((act.photos||[]).length>=10){toast(t("maxph"));return;}
+  S.cam={i,j,err:false,n:(act.photos||[]).length};
+  const o=document.createElement("div");
+  o.className="cam";o.id="cam";
+  o.innerHTML=`<video id="vid" playsinline autoplay muted></video>
+    <div class="cam-bar">
+      <button type="button" class="cam-close" data-act="cam-x" aria-label="${esc(t("cam_close"))}">×</button>
+      <button type="button" class="shutter" data-act="shot" aria-label="${esc(t("shutter"))}"></button>
+      <div class="cam-count latin" id="cc">${S.cam.n}/10</div>
+    </div>`;
+  document.body.appendChild(o);
+  (async()=>{
+    try{
+      S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1600}},audio:false});
+      const v=document.getElementById("vid");v.srcObject=S.stream;await v.play();
+    }catch(e){
+      o.querySelector("video").replaceWith(Object.assign(document.createElement("div"),{className:"cam-err",innerHTML:`<p>${esc(t("cam_no"))}</p>`}));
+    }
+  })();
+}
+function closeCam(){
+  if(S.stream){S.stream.getTracks().forEach(tr=>tr.stop());S.stream=null;}
+  const el=document.getElementById("cam");if(el)el.remove();
+  S.cam=null;
+}
+function compress(video){
+  const cw=video.videoWidth||1280,ch=video.videoHeight||720;
+  const long=Math.max(cw,ch);
+  const scale=long>1600?1600/long:1;
+  const w=Math.round(cw*scale),h=Math.round(ch*scale);
+  const c=document.createElement("canvas");c.width=w;c.height=h;
+  c.getContext("2d").drawImage(video,0,0,w,h);
+  return c.toDataURL("image/jpeg",0.7);
+}
+function stampGps(cb){
+  if(!navigator.geolocation){cb({noLocation:true});return;}
+  navigator.geolocation.getCurrentPosition(
+    p=>cb({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,noLocation:false}),
+    ()=>cb({noLocation:true}),
+    {enableHighAccuracy:true,timeout:8000,maximumAge:0}
+  );
+}
+
+function genPw(){
+  const c="abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s="";for(let i=0;i<10;i++)s+=c[Math.floor(Math.random()*c.length)];
+  return s;
+}
+
+function onClick(e){
+  const stop=e.target.closest("[data-stop]");
+  const hit=e.target.closest("[data-act]");
+  if(e.target.classList&&e.target.classList.contains("sheet-back")){S.sheet=null;renderSheet();return;}
+  if(!hit)return;
+  if(stop&&hit.dataset.act==="sheet-x"&&e.target.classList.contains("sheet"))return;
+  const act=hit.dataset.act;
+  const u=user();
+  if(act==="lang"){S.lang=S.lang==="ar"?"en":"ar";persist();render();return;}
+  if(act==="nav"){S.view=hit.dataset.v;S.miss=[];S.form=null;render();return;}
+  if(act==="filter"){S.filter=hit.dataset.f;render();return;}
+  if(act==="new"){
+    if(!canAuthor())return;
+    S.form=newReport();S.view="form";S.miss=[];render();return;
+  }
+  if(act==="open"){S.detailId=hit.dataset.id;S.view="detail";render();return;}
+  if(act==="edit-r"){
+    const r=S.reports.find(x=>x.id===hit.dataset.id);if(!r)return;
+    S.form=JSON.parse(JSON.stringify(r));S.view="form";S.miss=[];render();return;
+  }
+  if(act==="add-tw"){S.form.data.towers.push({no:"",ttype:"suspension",body_ext:"",leg_ext:"",acts:[]});render();return;}
+  if(act==="del-tw"){
+    S.sheet={type:"confirm",msg:t("confirm_del"),fn:()=>{S.form.data.towers.splice(+hit.dataset.i,1);S.sheet=null;render();}};
+    renderSheet();return;
+  }
+  if(act==="del-act"){
+    const i=+hit.dataset.i,j=+hit.dataset.j;
+    S.sheet={type:"confirm",msg:t("confirm_del"),fn:()=>{S.form.data.towers[i].acts.splice(j,1);S.sheet=null;render();}};
+    renderSheet();return;
+  }
+  if(act==="pick-tw"){S.sheet={type:"tw",i:+hit.dataset.i,q:""};renderSheet();return;}
+  if(act==="pick-act"){S.sheet={type:"act",i:+hit.dataset.i,q:""};renderSheet();return;}
+  if(act==="choose-tw"){
+    const tw=S.form.data.towers[+hit.dataset.i];
+    tw.no=hit.dataset.no;tw.ttype=hit.dataset.tt;S.sheet=null;render();return;
+  }
+  if(act==="choose-act"){
+    S.form.data.towers[+hit.dataset.i].acts.push(blankAct(hit.dataset.k));S.sheet=null;render();return;
+  }
+  if(act==="sheet-x"){S.sheet=null;renderSheet();return;}
+  if(act==="confirm-ok"){const fn=S.sheet&&S.sheet.fn;S.sheet=null;if(fn)fn();else renderSheet();return;}
+  if(act==="noact"){S.form.data.no_activity=!S.form.data.no_activity;render();return;}
+  if(act==="yn"){
+    setPath(S.form.data,hit.dataset.path,hit.dataset.v);render();return;
+  }
+  if(act==="chip"){
+    const cur=getPath(S.form.data,hit.dataset.path)||[];
+    const v=hit.dataset.v;
+    const next=cur.includes(v)?cur.filter(x=>x!==v):cur.concat([v]);
+    setPath(S.form.data,hit.dataset.path,next);render();return;
+  }
+  if(act==="save-draft"){
+    upsertForm("draft",false);toast(t("saved"));S.view="list";S.form=null;render();return;
+  }
+  if(act==="save-edit"){
+    const prev=S.reports.find(x=>x.id===S.form.id);
+    const edited=prev&&prev.status==="submitted";
+    upsertForm("submitted",edited);toast(t("saved"));S.view="list";S.form=null;render();return;
+  }
+  if(act==="submit"){
+    const miss=missingOf(S.form);S.miss=miss;
+    if(miss.length){
+      render();
+      const el=document.getElementById(miss[0].el);
+      if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+    upsertForm("submitted",false);toast(t("sent"));S.view="list";S.form=null;S.miss=[];render();return;
+  }
+  if(act==="cam"){openCam(+hit.dataset.i,+hit.dataset.j);return;}
+  if(act==="cam-x"){closeCam();render();return;}
+  if(act==="shot"){
+    const video=document.getElementById("vid");
+    if(!video||!S.cam)return;
+    const i=S.cam.i,j=S.cam.j;
+    const actn=S.form.data.towers[i].acts[j];
+    if((actn.photos||[]).length>=10){toast(t("maxph"));return;}
+    const dataUrl=compress(video);
+    stampGps(meta=>{
+      actn.photos=actn.photos||[];
+      actn.photos.push(Object.assign({id:uuid(),dataUrl,ts:now()},meta));
+      S.cam.n=actn.photos.length;
+      const cc=document.getElementById("cc");if(cc)cc.textContent=S.cam.n+"/10";
+      if(S.cam.n>=10)closeCam();
+    });
+    return;
+  }
+  if(act==="del-ph"){
+    S.sheet={type:"confirm",msg:t("confirm_ph"),fn:()=>{
+      S.form.data.towers[+hit.dataset.i].acts[+hit.dataset.j].photos.splice(+hit.dataset.p,1);
+      S.sheet=null;render();
+    }};
+    renderSheet();return;
+  }
+  if(act==="exp"){hit.parentElement.classList.toggle("open");return;}
+  if(act==="print"){window.print();return;}
+  if(act==="approve"){
+    const r=S.reports.find(x=>x.id===S.detailId);if(!r)return;
+    r.status="approved";r.reviewed_by=u.full_name;r.review_comment=(document.getElementById("mgr-c")||{}).value||"";
+    r.data.edited=null;r.updated_at=now();persist();toast(t("approved_ok"));render();return;
+  }
+  if(act==="reject"){
+    const r=S.reports.find(x=>x.id===S.detailId);if(!r)return;
+    const c=(document.getElementById("mgr-c")||{}).value||"";
+    if(!c.trim()){toast(t("need_c"));return;}
+    r.status="rejected";r.reviewed_by=u.full_name;r.review_comment=c;r.data.edited=null;r.updated_at=now();persist();
+    toast(t("rejected_ok"));render();return;
+  }
+  if(act==="sync"){
+    if(!navigator.onLine){toast(t("need_online"));return;}
+    S.reports.forEach(r=>r.uploaded=true);persist();toast(t("synced"));render();return;
+  }
+  if(act==="out"){location.reload();return;}
+  if(act==="chg-pw"){
+    const a=document.getElementById("pw1").value,b=document.getElementById("pw2").value;
+    if(a.length<8||a!==b){toast(t("pw_bad"));return;}
+    u.must_change_password=false;persist();toast(t("pw_ok"));return;
+  }
+  if(act==="force-pw"){
+    const a=document.getElementById("fp1").value,b=document.getElementById("fp2").value;
+    if(a.length<8||a!==b){toast(t("pw_bad"));return;}
+    u.must_change_password=false;S.forcePw=false;persist();render();return;
+  }
+  if(act==="new-t"){S.sheet={type:"tower-edit",tw:{id:"",tower_no:"",tower_type:"suspension",foundation:"",section:""}};renderSheet();return;}
+  if(act==="edit-t"){S.sheet={type:"tower-edit",tw:Object.assign({},S.towers.find(x=>x.id===hit.dataset.id))};renderSheet();return;}
+  if(act==="save-t"){
+    const tw={id:S.sheet.tw.id||uuid(),tower_no:document.getElementById("et-no").value.trim(),tower_type:document.getElementById("et-ty").value,foundation:document.getElementById("et-fn").value.trim(),section:document.getElementById("et-se").value.trim()};
+    if(!tw.tower_no)return;
+    const ix=S.towers.findIndex(x=>x.id===tw.id);
+    if(ix>=0)S.towers[ix]=tw;else S.towers.push(tw);
+    persist();S.sheet=null;toast(t("saved_t"));render();return;
+  }
+  if(act==="gen-pw"){document.getElementById("nu-pw").value=genPw();return;}
+  if(act==="create-u"){
+    const username=(document.getElementById("nu-user").value||"").trim();
+    const full_name=(document.getElementById("nu-name").value||"").trim();
+    const role=document.getElementById("nu-role").value;
+    if(!/^[a-z0-9._-]{3,32}$/.test(username)){toast(t("user_bad"));return;}
+    if(!full_name)return;
+    S.users.push({id:uuid(),username,full_name,full_ar:full_name,role,active:true,must_change_password:true});
+    persist();toast(t("created"));render();return;
+  }
+  if(act==="tog-u"){
+    const x=S.users.find(z=>z.id===hit.dataset.id);if(!x)return;
+    x.active=!x.active;persist();render();return;
+  }
+  if(act==="reset-pw"){
+    const x=S.users.find(z=>z.id===hit.dataset.id);if(!x)return;
+    x.must_change_password=true;persist();toast(t("pw_reset")+" · "+genPw());return;
+  }
+}
+
+function onInput(e){
+  const el=e.target;
+  if(el.dataset.act==="tq"){S.towerQ=el.value;render();const n=document.querySelector("[data-act=tq]");if(n){n.focus();n.setSelectionRange(S.towerQ.length,S.towerQ.length);}return;}
+  if(el.dataset.act==="sq"){S.sheet.q=el.value;renderSheet();const n=document.querySelector("[data-act=sq]");if(n){n.focus();n.value=S.sheet.q;n.setSelectionRange(n.value.length,n.value.length);}return;}
+  if(el.dataset.act==="role"||el.id==="demo-role"){
+    S.userId=el.value;S.view="list";S.form=null;render();return;
+  }
+  if(!S.form||!el.dataset.path)return;
+  let val=el.value;
+  if(el.dataset.path.startsWith("header.")){
+    setPath(S.form.data,el.dataset.path,val);
+    if(el.dataset.path==="header.date")S.form.report_date=val;
+  }else if(el.dataset.path==="no_activity_note"){
+    S.form.data.no_activity_note=val;
+  }else{
+    setPath(S.form.data,el.dataset.path,val);
+  }
+}
+
+window.addEventListener("online",()=>{S.online=true;render();});
+window.addEventListener("offline",()=>{S.online=false;render();});
+document.getElementById("app").addEventListener("click",onClick);
+document.getElementById("app").addEventListener("input",onInput);
+document.getElementById("app").addEventListener("change",onInput);
+document.getElementById("overlay").addEventListener("click",onClick);
+document.getElementById("overlay").addEventListener("input",onInput);
+document.body.addEventListener("click",function(e){
+  if(e.target.closest("#cam"))onClick(e);
+});
+
+load();
+render();
+})();
+</script>
+</body>
+</html>
