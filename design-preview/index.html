@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071a33"><title>التقرير اليومي · OHTL (نموذج تصميم)</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071a33"><title>التقرير اليومي · OHTL (نموذج تصميم)</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230d3b66'/%3E%3C/svg%3E">
 <style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f1f4f8;color:#14202e;-webkit-text-size-adjust:100%}
 header{position:sticky;top:0;background:#0d3b66;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center;z-index:5}header .ver{background:#ffffff26;border-radius:10px;padding:2px 9px;font-size:12px}header #net{margin-inline-start:auto;font-size:12px}
@@ -102,7 +102,7 @@ window.__RP=[
 const prof={id:window.__UID||'u1',username:'demo',full_name:window.__NAME||'Tariq',role:'ee',active:true,must_change:false};
 const fake={auth:{getSession:async()=>({data:{session:{user:{id:prof.id}}}}),signOut:async()=>{},signInWithPassword:async()=>({error:{message:'demo'}}),updateUser:async()=>({})},
 from:t=>{const b={select:()=>b,order:()=>b,limit:()=>b,eq:()=>b,update:()=>b,maybeSingle:async()=>({data:prof}),upsert:async(row)=>{if(t==='reports'){const i=window.__RP.findIndex(x=>x.id===row.id);const rr=Array.isArray(row)?row[0]:row; if(i>=0)window.__RP[i]=rr;else window.__RP.push(rr)}return {error:null}},then:(res)=>res({data:t==='towers'?TW:t==='reports'?window.__RP:[prof],error:null})};return b},rpc:async()=>({error:null})};
-window.supabase={createClient:()=>fake};})()</script><script>const EN_DICT={
+window.__PROF=prof;window.supabase={createClient:()=>fake};})()</script><script>const EN_DICT={
 'نسخة كريم':'Karim version','التقرير اليومي':'Daily Report','خطوط النقل 380kV':'380kV Transmission Lines',
 'اسم المستخدم (إنجليزي صغير، بدون مسافات)':'Username (lowercase English, no spaces)','اسم المستخدم أو كلمة المرور غلط':'Wrong username or password',
 'اسم المستخدم موجود':'Username already exists','اسم المستخدم':'Username','كلمة المرور الجديدة (8 حروف على الأقل)':'New password (at least 8 characters)',
@@ -773,9 +773,9 @@ const VERSION='karim', VERSION_LABEL='نسخة كريم';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let sb=null, me=null, state={tab:'reports',reports:[],towers:[],users:[],filter:'all'};
-const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const toast=(m)=>{const t=$('#toast');t.textContent=tr(m);t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2800)};
-const online=()=>navigator.onLine;
+const online=()=>true;
 
 function boot(){
   if(!window.supabase){ $('#app').innerHTML='<div class="card">لازم نت أول مرة لتحميل التطبيق.</div>'; return; }
@@ -787,8 +787,8 @@ async function start(){
   let sess=null;
   try{ const r=await sb.auth.getSession(); sess=r.data.session }catch(e){}
   if(!sess) return loginScreen();
-  me=LS.get('dr-me',null);
-  if(online()){ const {data}=await sb.from('profiles').select('*').eq('id',sess.user.id).maybeSingle(); if(data){me=data;LS.set('dr-me',me)} else {await sb.auth.signOut(); return loginScreen('الحساب غير موجود')} }
+  me=Object.assign({},window.__PROF);
+  if(false){ const {data}=await sb.from('profiles').select('*').eq('id',sess.user.id).maybeSingle(); if(data){me=data;LS.set('dr-me',me)} else {await sb.auth.signOut(); return loginScreen('الحساب غير موجود')} }
   if(!me) return loginScreen();
   if(!me.active){ await sb.auth.signOut(); return loginScreen('الحساب موقوف. كلم الأدمن.'); }
   if(me.must_change) return changePwScreen(true);
@@ -1072,7 +1072,7 @@ function viewMe(){
   $('#lo').onclick=async()=>{ if(outbox().length&&!confirm(tr('فيه تقارير لم تُرفع وهتضيع لو خرجت. تكمل؟'))) return; localStorage.removeItem('dr-outbox');localStorage.removeItem('dr-cache');localStorage.removeItem('dr-me'); await sb.auth.signOut(); loginScreen();};
 }
 window.addEventListener('offline',()=>{if(me)render()}); window.addEventListener('online',()=>{if(me)render()});
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
 window.addEventListener('load',()=>{initLang();boot()});
 </script><script>(function(){
 const TW='<svg class="tw" viewBox="0 0 120 120" fill="none" stroke="#d4a64a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M60 8v18M40 26h40M44 26l16 28 16-28M34 54h52M60 54v56M40 110l20-56 20 56M14 40l26-14M106 40L80 26"/><path class="w" stroke="#f0cd7c" stroke-width="1.2" d="M0 44Q14 52 28 44T54 44M66 44Q92 52 120 44"/></svg>';
